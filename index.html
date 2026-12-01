@@ -148,6 +148,12 @@ button{cursor:pointer}
 .tag.g{background:var(--green-soft);color:var(--green-ink)}
 .occ{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px;align-items:start}
+.carryhead{grid-column:1/-1;background:#FFF4DC;border:1px solid #F7DFA6;color:#7A5200;border-radius:12px;padding:10px 14px;font-size:14px}
+.carryhead b{color:#5C3D00}
+.card.carry,.slot.carry{background:#FFFBF2;border-color:#F3E3BC}
+.slot.carry{border-style:dashed}
+.carrynote{background:#FFF1D1;color:#7A5200;font-size:12.5px;font-weight:600;padding:6px 14px;border-bottom:1px solid #F3E3BC}
+.slot.carry .carrynote{border:0;border-radius:99px;padding:3px 12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
 .card:focus-within{border-color:#C7C8FA;box-shadow:0 0 0 3px rgba(91,91,240,.08),var(--shadow)}
 .ctop{display:flex;justify-content:space-between;gap:10px;padding:14px 16px 0}
@@ -582,6 +588,7 @@ function renderCal(t){
       h('span',null,ps.length?h('span',{class:'cn'},ps.length+'/'+PER_DAY):null,h('span',{class:'bars',style:'margin-top:3px'},bars))))}
   $('calgrid').replaceChildren(...cells)}
 
+function shiftDay(ds,n){const x=new Date(ds+'T00:00:00');x.setDate(x.getDate()+n);return ymd(x)}
 function renderDay(){
   S.cardsDirty=false;
   const ds=S.sel,ps=dayPosts(ds),d=Number(ds.slice(8)),occ=(ps.find(p=>p.occasion)||{}).occasion;
@@ -589,9 +596,24 @@ function renderDay(){
     h('span',{class:'tag'+(ps.length>=PER_DAY?' g':'')},'দিন '+bn(d)+' · '+ps.length+'/'+PER_DAY+' পোস্ট'),
     ds===todayStr()?h('span',{class:'tag g'},'আজ'):null,
     occ?h('span',{class:'occ'},'🎌 '+occ):null].filter(Boolean));
-  const cards=ps.map((p,i)=>card(p,i));
-  if(S.loaded){const used=new Set(ps.map(p=>p.slot));let n=1;
-    for(let i=ps.length;i<PER_DAY;i++){while(used.has(n))n++;used.add(n);cards.push(emptySlot(ds,n))}}
+  const slotsFor=(day,list)=>{const out=list.map((p,i)=>card(p,i));
+    if(S.loaded){const used=new Set(list.map(p=>p.slot));let n=1;
+      for(let i=list.length;i<PER_DAY;i++){while(used.has(n))n++;used.add(n);out.push(emptySlot(day,n))}}
+    return out};
+  // শুক্রবার অফিস বন্ধ: বৃহস্পতিবারে শুক্রবারের ৩টা পোস্টও দেখাই, হালকা রঙে আলাদা করে
+  const wd=new Date(ds+'T00:00:00').getDay();
+  const fri=wd===4?shiftDay(ds,1):wd===5?ds:null;
+  const carry=el=>{el.classList.add('carry');el.prepend(h('div',{class:'carrynote'},'🗓 শুক্রবারের পোস্ট · '+niceDate(fri)));return el};
+  let cards;
+  if(wd===4){
+    cards=slotsFor(ds,ps);
+    if(fri.slice(0,7)===S.ym){
+      cards.push(h('div',{class:'carryhead'},h('b',null,'শুক্রবার অফিস বন্ধ'),' — কালকের ('+niceDate(fri)+') ৩টা পোস্টও আজ বৃহস্পতিবারেই করে রাখুন।'));
+      cards.push(...slotsFor(fri,dayPosts(fri)).map(carry));
+    }
+  }else if(wd===5){
+    cards=[h('div',{class:'carryhead'},h('b',null,'শুক্রবার অফিস বন্ধ'),' — এই পোস্টগুলো আগের দিন বৃহস্পতিবারে করা হয়, শুধু আজ আপলোড হবে।')].concat(slotsFor(ds,ps).map(carry));
+  }else cards=slotsFor(ds,ps);
   const key=S.sel+'|'+S.loaded;$('cards').classList.toggle('anim',S.lastDay!==key);S.lastDay=key;
   $('cards').replaceChildren(...cards);
   if(S.focusNew){const el=document.querySelector('[data-id="'+S.focusNew+'"] .ttl');S.focusNew=null;if(el)el.focus()}
@@ -607,7 +629,7 @@ function emptySlot(ds,n){
     else{b.disabled=false;b.textContent=lbl}}},'');
   const pl=planOf(ds,n),lbl='＋ '+(pl?pl.cat+' পোস্ট':'পোস্ট '+bn(n))+' যোগ করুন';b.textContent=lbl;
   return h('div',{class:'slot'+(pl?' planned':''),'data-slot':n},h('div',{style:'font-family:var(--num);font-size:12px;letter-spacing:.12em'},'POST '+n+' · খালি'),
-    pl?h('div',{class:'plan'},h('span',{class:'pk'},'আজকের পরিকল্পনা'),h('span',{class:'pc'},pl.cat),pl.fmt?h('span',{class:'pf'},pl.fmt):null):null,b)}
+    pl?h('div',{class:'plan'},h('span',{class:'pk'},'পরিকল্পনা'),h('span',{class:'pc'},pl.cat),pl.fmt?h('span',{class:'pf'},pl.fmt):null):null,b)}
 
 /* একটা পোস্ট কার্ড: প্রতিটা ঘর সরাসরি এডিট করা যায়, বদলালে শুধু সেই ঘর শিটে যায় */
 function card(p,i){

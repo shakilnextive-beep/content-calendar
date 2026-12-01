@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ক্রিয়েটিভ কনটেন্ট ক্যালেন্ডার</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* লেআউট: বামে গাঢ় সাইডবার; ডানে উপরে শুভেচ্ছার ব্যানার, তারপর সারাংশ কার্ড, তারপর মাসের ক্যালেন্ডার + টিম প্যানেল,
+   নিচে বেছে নেওয়া দিনের ৩টা পোস্ট কার্ড। কার্ডের ঘরে সরাসরি লিখলে Google Sheet-এ সেভ হয়। */
+:root{
+  --page:#F3F5F9; --card:#FFFFFF; --soft:#F6F7FB; --line:#E5E8F0; --line2:#D6DBE6;
+  --ink:#0F172A; --ink2:#334155; --muted:#64748B; --dim:#94A3B8;
+  --brand:#5B5BF0; --brand-d:#4A47E0; --brand-soft:#ECECFE;
+  --green:#10B981; --green-ink:#047857; --green-soft:#D9F7EA;
+  --amber:#F59E0B; --amber-ink:#B45309; --amber-soft:#FEF1D6;
+  --red:#EF4444; --red-ink:#B91C1C; --red-soft:#FDE4E4;
+  --side:#0E1424; --side2:#161E33;
+  --num:'Inter',system-ui,sans-serif;
+  --bn:'Noto Sans Bengali',system-ui,sans-serif;
+  --r:16px; --shadow:0 1px 2px rgba(15,23,42,.04),0 4px 14px rgba(15,23,42,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--bn);font-size:15px;line-height:1.55}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+/* সাইডবার */
+.side{background:var(--side);color:#C9D1E3;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;padding:18px 18px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+.logo .mk{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#6366F1,#22D3EE);display:grid;place-items:center;color:#fff;font-family:var(--num);font-weight:800;font-size:15px}
+.logo b{display:block;color:#fff;font-size:15px;font-weight:600;line-height:1.2}
+.logo small{color:#8892AA;font-size:12px}
+.navlab{font-family:var(--num);font-size:11px;letter-spacing:.12em;color:#6B7590;padding:18px 20px 8px}
+.nav{display:flex;flex-direction:column;gap:2px;padding:0 12px}
+.nav a,.nav button{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;color:#C9D1E3;text-decoration:none;background:none;border:none;font-size:14.5px;text-align:left}
+.nav a:hover,.nav button:hover{background:var(--side2);color:#fff}
+.nav .on{background:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(91,91,240,.35)}
+.nav .on:hover{background:var(--brand)}
+.nav svg{width:18px;height:18px;flex:none}
+.side .me{margin-top:auto;border-top:1px solid rgba(255,255,255,.06);padding:14px 16px;display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#334155,#475569);display:grid;place-items:center;color:#fff;font-weight:600;flex:none;border:2px solid #2B3550}
+.side .me select{background:transparent;border:none;color:#fff;font-weight:600;font-size:14px;width:100%;cursor:pointer}
+.side .me select option{color:var(--ink)}
+.side .me small{display:block;color:#8892AA;font-size:12px}
+
+.main{padding:18px 24px 64px;display:flex;flex-direction:column;gap:18px;min-width:0}
+
+/* ব্যানার */
+.hero{position:relative;border-radius:22px;padding:24px 26px;color:#fff;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.9fr);gap:20px;
+  background:
+    linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/28px 28px,
+    linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/28px 28px,
+    radial-gradient(600px 300px at 85% 120%,rgba(16,185,129,.35),transparent 60%),
+    linear-gradient(115deg,#141634 0%,#26205E 48%,#1B2550 70%,#0F3B3A 100%);
+  box-shadow:0 10px 30px rgba(20,22,52,.25)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:3px 12px;font-size:13px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.pill.y{background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.4);color:#FCD34D}
+.hero h1{margin:14px 0 2px;font-size:34px;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.hero .sub{color:#C5CAE6;font-size:14.5px}
+.l7{margin-top:20px}
+.l7 .t{font-family:var(--num);font-size:11px;letter-spacing:.12em;color:#A5ABCF}
+.l7 .sq{display:flex;gap:8px;margin-top:8px}
+.l7 button{background:none;border:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;color:#A5ABCF;font-size:11px;font-family:var(--num)}
+.l7 button span{width:34px;height:28px;border-radius:7px;background:rgba(255,255,255,.12);display:block}
+.l7 button.now span{outline:2px solid #fff;outline-offset:1px}
+.l7 .s-all{background:var(--green)!important} .l7 .s-part{background:var(--amber)!important} .l7 .s-late{background:#F87171!important} .l7 .s-none{background:rgba(255,255,255,.14)!important}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.hb{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:500;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,30,.45);color:#fff;text-decoration:none}
+.hb:hover{background:rgba(10,12,30,.65)}
+.hb.p{background:var(--brand);border-color:var(--brand);box-shadow:0 8px 20px rgba(91,91,240,.4)}
+.hb.p:hover{background:var(--brand-d)}
+.todaybox{background:rgba(8,10,28,.45);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.todaybox .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.todaybox .k{font-family:var(--num);font-size:11px;letter-spacing:.12em;color:#A5ABCF}
+.todaybox .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.todaybox .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px}
+.todaybox .lab{font-size:12.5px;color:#A5ABCF}
+.todaybox .val{font-family:var(--num);font-size:22px;font-weight:700;color:#fff;line-height:1.3}
+.todaybox .val.g{color:#34D399}
+.todaybox .slots{display:flex;flex-direction:column;gap:6px}
+.todaybox .sl{display:flex;align-items:center;gap:8px;font-size:13px;color:#DDE1F5;min-width:0}
+.todaybox .sl b{font-family:var(--num);font-size:11px;color:#A5ABCF;width:16px}
+.todaybox .sl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.todaybox .sl em{font-style:normal;font-size:11.5px;border-radius:99px;padding:0 8px;flex:none}
+
+/* সারাংশ কার্ড */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.stat{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line);border-left:4px solid var(--c,var(--brand));padding:16px;display:flex;gap:14px;align-items:flex-start;min-width:0}
+.stat .ic{width:42px;height:42px;border-radius:12px;background:var(--cs,var(--brand-soft));color:var(--c,var(--brand));display:grid;place-items:center;flex:none}
+.stat .ic svg{width:20px;height:20px}
+.stat .l{font-size:13.5px;color:var(--ink2)}
+.stat b{display:block;font-family:var(--num);font-size:24px;font-weight:700;line-height:1.25}
+.stat small{color:var(--muted);font-size:12px}
+
+/* ক্যালেন্ডার + প্যানেল */
+.work{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+.calbox{position:sticky;top:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.bh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.bh h2{margin:0;font-size:15px;font-weight:600}
+.bh p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.mnav{display:flex;align-items:center;gap:6px}
+.mnav button{width:28px;height:28px;border-radius:8px;border:1px solid transparent;background:none;font-size:18px;color:var(--ink2)}
+.mnav button:hover{background:var(--soft);border-color:var(--line)}
+.mnav strong{font-family:var(--num);font-weight:600;font-size:13.5px;min-width:7.5em;text-align:center}
+.calsum{display:flex;flex-wrap:wrap;gap:4px 12px;padding:10px 14px 0;font-size:12.5px;color:var(--ink2)}
+.calsum b{font-family:var(--num)}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:8px 10px 10px}
+.wd{font-family:var(--num);font-size:10px;letter-spacing:.06em;color:var(--dim);text-align:center;padding:2px 0 4px}
+.cell{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:42px;padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:border-color .12s}
+.cell:hover{border-color:var(--line2);background:var(--soft)}
+.cell .dn{font-family:var(--num);font-weight:600;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.cell .dn i{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.cell.fri .dn{color:var(--dim)}
+.cell.past{background:#FAFBFD}
+.cell .bars{display:flex;gap:2px}
+.cell .bars span{flex:1;height:4px;border-radius:3px;background:var(--line)}
+.cell .cn{font-family:var(--num);font-size:10.5px;color:var(--muted);line-height:1}
+.b-idea{background:var(--dim)!important} .b-wip{background:var(--amber)!important} .b-done{background:var(--brand)!important} .b-up{background:var(--green)!important} .b-late{background:var(--red)!important}
+.cell.sel{border:2px solid var(--brand);background:var(--brand-soft);padding:3px 4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;padding:0 14px 12px;font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+.team{display:flex;flex-direction:column;gap:4px;padding:10px 12px 14px}
+.tm{display:flex;align-items:center;gap:12px;padding:8px;border-radius:10px}
+.tm:hover{background:var(--soft)}
+.tm .av{width:34px;height:34px;font-size:14px;border:none;background:var(--brand-soft);color:var(--brand)}
+.tm .nm{flex:1;min-width:0}
+.tm .nm b{font-weight:600;font-size:14px;display:block}
+.tm .nm small{color:var(--muted);font-size:12px}
+.tm .bar{height:5px;background:var(--line);border-radius:3px;margin-top:4px;overflow:hidden}
+.tm .bar i{display:block;height:100%;background:var(--green)}
+.tm .pc{font-family:var(--num);font-weight:600;font-size:13px;color:var(--ink2)}
+.emptybox{padding:24px 20px;text-align:center;color:var(--muted);font-size:14px}
+.emptybox .ok{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);display:grid;place-items:center;margin:0 auto 10px;color:var(--muted)}
+
+/* দিনের পোস্ট */
+.dayhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.dayhead h2{margin:0;font-size:20px;font-weight:700}
+.tag{font-family:var(--num);font-size:12px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--brand-soft);color:var(--brand)}
+.tag.g{background:var(--green-soft);color:var(--green-ink)}
+.occ{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.card:focus-within{border-color:#C7C8FA;box-shadow:0 0 0 3px rgba(91,91,240,.08),var(--shadow)}
+.ctop{display:flex;justify-content:space-between;gap:10px;padding:14px 16px 0}
+.pno{display:flex;align-items:center;gap:10px}
+.pno .n{width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--num);font-weight:700;font-size:16px;box-shadow:0 6px 14px rgba(91,91,240,.3)}
+.pno .t{font-family:var(--num);font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.pno .d{font-size:13.5px;font-weight:600;font-family:var(--num)}
+.cmeta{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.cbody{padding:12px 16px 14px;display:flex;flex-direction:column;gap:12px}
+.in{display:block;background:transparent;border:1px solid transparent;border-radius:8px;padding:3px 8px;width:100%;min-width:0;resize:none}
+textarea.in,.in.cat{field-sizing:content}
+textarea.in{overflow:hidden}
+.in:hover{border-color:var(--line)}
+.in:focus{border-color:var(--brand);background:#FBFBFF;outline:none}
+.in::placeholder{color:var(--dim)}
+.cmeta .in{text-align:right;font-size:12.5px;color:var(--muted);width:130px;padding:1px 6px;font-family:var(--num)}
+.cmeta select.in{appearance:none;cursor:pointer;text-align-last:right}
+.cat{display:inline-block;width:auto;max-width:100%;background:var(--brand-soft);color:var(--brand);font-weight:600;font-size:13px;border-radius:99px;padding:2px 12px}
+.cat:hover{border-color:#C7C8FA}
+.cat::placeholder{color:#9A9AF5}
+.ttl{font-size:18px;font-weight:700;line-height:1.4;padding-left:4px}
+.sec{display:flex;flex-direction:column;gap:4px}
+.sec>.lb{font-family:var(--num);font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted);padding-left:4px;display:flex;justify-content:space-between;align-items:center}
+.tg{display:inline-flex;align-items:center;gap:6px;background:none;border:none;padding:2px 0;font:inherit;color:inherit;letter-spacing:inherit}
+.tg .chev{font-size:10px;transition:transform .15s}
+.sec.shut .tg .chev{transform:rotate(-90deg)}
+.tg:hover{color:var(--brand)}
+.peek{display:block;width:100%;text-align:left;background:var(--soft);border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.peek:hover{border-color:var(--brand)}
+.vis{background:var(--soft);border-radius:10px;padding:6px}
+.vis .in{font-size:14px;color:var(--ink2)}
+.cap{border:1px dashed var(--line2);border-radius:10px;padding:6px}
+.cap .in{min-height:120px;font-size:14.5px;line-height:1.65}
+.cta{display:flex;align-items:center;gap:6px;padding-left:4px}
+.cta>span{flex:none;font-family:var(--num);font-size:12px;font-weight:600;color:var(--muted)}
+.cta .in{color:var(--brand);font-weight:600;font-size:14px}
+.tags{font-family:var(--num);font-size:13px;color:#7C5CE0}
+.fold{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.fold.open{border-color:var(--line2)}
+.frow{display:flex;align-items:center;gap:6px;padding-right:8px;background:var(--soft)}
+.fh{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:none;padding:9px 12px;text-align:left}
+.fh .fl{flex:none;font-weight:600;font-size:13.5px;color:var(--ink)}
+.fh .fp{flex:1;min-width:0;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fh .chev{flex:none;margin-left:auto;color:var(--muted);transition:transform .15s;font-size:12px}
+.fold.open .chev{transform:rotate(180deg)}
+.fh .fi{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px}
+.fold.img .fi{background:#FDEBD8} .fold.fb .fi{background:#E3ECFF}
+.fb-body{padding:6px}
+.fb-body .in{min-height:90px;font-size:14.5px;line-height:1.65}
+.links{display:grid;gap:8px;background:var(--soft);border-radius:12px;padding:10px}
+.lk{display:flex;align-items:center;gap:8px}
+.lk .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.lk .ic svg{width:15px;height:15px}
+.lk.out .ic{color:var(--green-ink)}
+.lk.out.has .ic{background:var(--green-soft);border-color:transparent}
+.lk label{flex:1;min-width:0;display:flex;flex-direction:column}
+.lk label span{font-size:11.5px;color:var(--muted);padding-left:8px;line-height:1.2}
+.lk .in{font-size:13px;color:var(--ink2);padding:1px 8px;overflow:hidden;text-overflow:ellipsis}
+.lk a{flex:none;font-size:12.5px;color:var(--brand);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 9px}
+.lk a:hover{border-color:var(--brand)}
+.lk a[aria-disabled=true]{opacity:.4;pointer-events:none}
+.comp{display:flex;gap:8px;align-items:flex-start;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.comp .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;background:#FFF4DC;font-size:14px}
+.comp .cb{flex:1;min-width:0}
+.comp .cl{font-size:11.5px;color:var(--muted);line-height:1.2}
+.comp .ct{font-size:13px;color:var(--ink2);line-height:1.5;margin:2px 0 5px}
+.comp .cp{display:flex;flex-wrap:wrap;gap:5px}
+.comp .cp a{font-size:12px;color:var(--brand);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:2px 9px}
+.comp .cp a:hover{border-color:var(--brand)}
+.lk .eyeb{flex:none;font-size:12.5px;color:var(--ink2);border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 9px}
+.lk .eyeb:hover{border-color:var(--brand);color:var(--brand)}
+.lkw{display:flex;flex-direction:column;gap:6px}
+.thumb{position:relative;display:block;width:100%;height:150px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#E9EDF5;padding:0;cursor:zoom-in}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .eye{position:absolute;right:8px;bottom:8px;background:rgba(15,23,42,.75);color:#fff;font-size:12px;border-radius:8px;padding:3px 9px}
+.pvbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:1px dashed var(--line2);background:var(--card);border-radius:10px;padding:9px;font-size:13px;color:var(--brand)}
+.pvbtn:hover{border-color:var(--brand)}
+.pvnote{font-size:12px;color:var(--muted);padding-left:38px}
+#viewer{border:none;padding:0;border-radius:16px;width:min(1000px,94vw);height:min(760px,88vh);max-width:none;max-height:none;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+#viewer::backdrop{background:rgba(8,12,24,.6)}
+#viewer[open]{display:flex;flex-direction:column}
+.vh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.vh b{flex:1;font-size:14px}
+.vh a,.vh button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;font-size:13px;color:var(--ink2);text-decoration:none}
+.vb{flex:1;min-height:0;background:#0F172A;display:grid;place-items:center}
+.vb iframe{width:100%;height:100%;border:0;background:#fff}
+.vb img{max-width:100%;max-height:100%;object-fit:contain}
+.cfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);background:#FBFCFE}
+.ss{appearance:none;border:none;border-radius:99px;padding:4px 26px 4px 12px;font-size:13px;font-weight:600;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 13px) 55%,calc(100% - 9px) 55%;background-size:4px 4px;background-repeat:no-repeat}
+.ss.idea{background-color:#EEF1F6;color:var(--muted)} .ss.wip{background-color:var(--amber-soft);color:var(--amber-ink)}
+.ss.done{background-color:var(--brand-soft);color:var(--brand)} .ss.up{background-color:var(--green-soft);color:var(--green-ink)}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:13px;min-height:30px;max-width:160px}
+.copy{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;letter-spacing:0;color:var(--ink2);font-family:var(--num)}
+.copy:hover{border-color:var(--brand);color:var(--brand)}
+.spacer{flex:1}
+.save{font-size:12px;color:var(--dim)} .save.ok{color:var(--green-ink)} .save.err{color:var(--red-ink)}
+.late{font-size:12px;font-weight:600;color:var(--red-ink);background:var(--red-soft);border-radius:99px;padding:1px 9px}
+.mbtn{background:none;border:none;color:var(--muted);font-size:13px;padding:4px 2px}
+.mbtn:hover{color:var(--brand)}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 14px;border-top:1px dashed var(--line)}
+.more label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.more label.w{grid-column:1/-1}
+.more .in,.more select{border:1px solid var(--line);font-size:14px;color:var(--ink);padding:5px 8px;min-height:34px;border-radius:8px;background:var(--card)}
+.del{grid-column:1/-1;justify-self:start;background:none;border:1px solid transparent;color:var(--red-ink);font-size:13px;padding:4px 8px;border-radius:8px}
+.del:hover{border-color:var(--red)}
+.confirm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--red-soft);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.confirm button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13px}
+.confirm .yes{color:#fff;background:var(--red);border-color:var(--red)}
+.slot{min-height:220px;border:1.5px dashed var(--line2);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);background:rgba(255,255,255,.5)}
+.addbtn{display:inline-flex;align-items:center;gap:8px;background:var(--brand);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:600;box-shadow:0 8px 18px rgba(91,91,240,.3)}
+.addbtn:hover{background:var(--brand-d)}
+.addbtn:disabled{opacity:.6;cursor:progress}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:12px;padding:10px 14px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note button{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:3px 10px}
+#notice{display:flex;flex-direction:column;gap:8px}
+#notice:empty{display:none}
+#gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:radial-gradient(1200px 600px at 20% 0%,#2B2A6B 0%,#151436 55%,#0E0D26 100%)}
+#gate .gbox{width:min(400px,100%);background:var(--card);border-radius:18px;padding:28px 26px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#gate .glogo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#5B5BF0,#22B8CF);color:#fff;font:700 16px Inter,sans-serif;margin-bottom:14px}
+#gate h1{font-size:20px;margin:0 0 4px;color:var(--ink)}
+#gate p{margin:0 0 18px;color:var(--muted);font-size:14px}
+#gate label{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px;font-weight:600}
+#gate input{width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:10px;padding:11px 12px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
+#gate input:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:transparent}
+#gate button{width:100%;margin-top:14px;border:0;border-radius:10px;padding:11px;background:var(--brand);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+#gate button:hover{background:var(--brand-d)} #gate button:disabled{opacity:.6;cursor:default}
+#gate .gerr{min-height:20px;margin-top:10px;font-size:13.5px;color:var(--red-ink)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--ink);color:#fff;padding:9px 18px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px);z-index:50;box-shadow:0 10px 24px rgba(15,23,42,.25)}
+@media (prefers-reduced-motion:no-preference){
+  .cards.anim>*{animation:rise .24s ease-out both}
+  .cards.anim>:nth-child(2){animation-delay:.04s} .cards.anim>:nth-child(3){animation-delay:.08s}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}}
+}
+@media (max-width:1280px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1100px){.work{grid-template-columns:minmax(0,1fr)}.calbox{position:static;order:-1}.hero{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .logo{border:none;padding:12px 16px}.navlab{display:none}
+  .nav{flex-direction:row;overflow-x:auto;padding:0 10px 10px;width:100%;order:3}
+  .nav a,.nav button{white-space:nowrap}
+  .side .me{margin:0 0 0 auto;border:none;padding:10px 16px;max-width:200px}
+  .main{padding:14px 12px 48px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{padding:20px}.hero h1{font-size:26px}
+}
+@media (max-width:480px){.cards{grid-template-columns:minmax(0,1fr)}.cell{min-height:52px;padding:4px}.calgrid{gap:3px;padding:10px 8px}.l7 .sq{gap:5px}.l7 button span{width:30px}.more{grid-template-columns:1fr}.stats{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><div class="mk">CC</div><div><b>Content Calendar</b><small>E-Test Paper · Creative</small></div></div>
+    <div class="navlab">MY WORK</div>
+    <nav class="nav">
+      <button type="button" class="on" data-go="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ড্যাশবোর্ড</button>
+      <button type="button" data-go="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>ক্যালেন্ডার</button>
+      <button type="button" data-go="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>আজকের পোস্ট</button>
+      <a id="sheetnav" target="_blank" rel="noopener noreferrer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg>Google Sheet ↗</a>
+    </nav>
+    <div class="me"><div class="av" id="meav">C</div><div style="min-width:0;flex:1"><select id="me" aria-label="আমি কে"></select><small>আমার নাম বাছুন</small></div></div>
+  </aside>
+
+  <main class="main" id="top">
+    <section class="hero" aria-label="আজকের সারাংশ">
+      <div>
+        <div class="pills" id="hpills"></div>
+        <h1 id="greet">শুভ সকাল</h1>
+        <div class="sub" id="hsub"></div>
+        <div class="l7"><div class="t">LAST 7 DAYS</div><div class="sq" id="l7"></div></div>
+        <div class="hbtns">
+          <button class="hb" type="button" id="gotoday">আজকের পোস্ট</button>
+          <a class="hb" id="sheetbtn" target="_blank" rel="noopener noreferrer" hidden>Google Sheet ↗</a>
+          <button class="hb p" type="button" id="newpost">＋ নতুন পোস্ট</button>
+        </div>
+      </div>
+      <div class="todaybox" id="todaybox"></div>
+    </section>
+
+    <section class="stats" id="stats" aria-label="মাসের সারাংশ"></section>
+    <div id="notice"></div>
+
+    <div class="work">
+      <section id="day" aria-live="polite" style="display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px;min-width:0">
+        <div class="dayhead" id="dayhead"></div>
+        <div class="cards" id="cards"></div>
+      </section>
+      <section class="box calbox" id="cal" aria-label="কনটেন্ট ক্যালেন্ডার">
+        <div class="bh">
+          <div><h2>ক্যালেন্ডার</h2><p>তারিখে চাপলে সেই দিনের পোস্ট</p></div>
+          <div class="mnav"><button type="button" id="prev" aria-label="আগের মাস">‹</button><strong id="mlabel"></strong><button type="button" id="next" aria-label="পরের মাস">›</button></div>
+        </div>
+        <div class="calsum" id="calsum"></div>
+        <div class="calgrid" id="calgrid"></div>
+        <div class="legend"><span><i class="b-idea"></i>আইডিয়া</span><span><i class="b-wip"></i>কাজ চলছে</span><span><i class="b-done"></i>ডিজাইন শেষ</span><span><i class="b-up"></i>আপলোড</span><span><i class="b-late"></i>পেরিয়েছে</span></div>
+      </section>
+    </div>
+  </main>
+</div>
+<datalist id="cats"><option value="প্রোমো"><option value="টিপস"><option value="কুইজ"><option value="হিউমার"><option value="ডেইলি এক্সাম"><option value="রিসোর্স"><option value="টেস্টিমোনিয়াল"><option value="মোটিভেশন"><option value="অফার"><option value="টিজার"><option value="কনটেস্ট"><option value="নিউজ"><option value="অভিভাবক"><option value="দিবস"></datalist>
+<dialog id="viewer" aria-labelledby="vtitle"><div class="vh"><b id="vtitle">প্রিভিউ</b><a id="vopen" target="_blank" rel="noopener noreferrer">নতুন ট্যাবে খুলুন ↗</a><button type="button" id="vclose">বন্ধ করুন</button></div><div class="vb" id="vbody"></div></dialog>
+<div id="toast" hidden role="status"></div>
+<div id="gate" hidden><form class="gbox" id="gform" autocomplete="on">
+  <div class="glogo">CC</div>
+  <h1>ক্রিয়েটিভ কনটেন্ট ক্যালেন্ডার</h1>
+  <p>E-Test Paper · Creative টিম</p>
+  <label for="gpw">টিমের পাসওয়ার্ড</label>
+  <input id="gpw" type="password" autocomplete="current-password" required>
+  <button type="submit" id="gbtn">ড্যাশবোর্ড খুলুন</button>
+  <div class="gerr" id="gerr" role="alert"></div>
+</form></div>
+
+<script>
+(function(){
+const MONTHS=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const MONTHS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const WD_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const CAL_WD=['SAT','SUN','MON','TUE','WED','THU','FRI'];
+const BRAND={etp:'E-Test Paper',aa:'Admission Assistant'};
+const STATUS={idea:'আইডিয়া',wip:'কাজ চলছে',done:'ডিজাইন শেষ',up:'আপলোড হয়েছে'};
+const PLATFORMS=['FB + IG','Facebook','Instagram','YouTube','TikTok','LinkedIn'];
+const PER_DAY=3, POLL_MS=30000;
+const API_URL='https://script.google.com/macros/s/AKfycby8OmaUPZgUQ38bjKdIfUnlXgURSqAxCOEpcuyPDwWGR7okgJ9fMm5uSXWkPa6IE3XRZw/exec';
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const p2=n=>String(n).padStart(2,'0');
+const $=id=>document.getElementById(id);
+const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const todayStr=()=>ymd(new Date());
+const isUrl=s=>/^https?:\/\/\S+$/i.test(s||'');
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{}){const v=attrs[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);else if(k==='value')e.value=v;else if(k==='html')e.innerHTML=v;else if(v===true)e.setAttribute(k,'');else e.setAttribute(k,v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+const ICON={
+  ref:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
+  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4h7l5 5v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M14 4v5h5M9 14l2 2 4-4"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
+  brush:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4l6 6-8 8H6v-6z"/><path d="M4 20h4"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="m5 12 5 5 9-10"/></svg>'};
+
+/* ---------- ব্যাকএন্ড: Apps Script-এর ভেতরে Google Sheet, না হলে নমুনা ডেটার প্রিভিউ ---------- */
+const api=(function(){
+  if(window.google&&google.script&&google.script.run){
+    const call=name=>(...args)=>new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[name](...args));
+    const tk=()=>lsGet('cc-token')||'';
+    return {preview:false,login:call('login'),getData:m=>call('getData')(m,tk()),addPost:d=>call('addPost')(d,tk()),updatePost:(i,x)=>call('updatePost')(i,x,tk()),deletePost:i=>call('deletePost')(i,tk())};
+  }
+  // Google-এর বাইরে (GitHub Pages) থেকে খুললে Apps Script-এর এই ঠিকানায় ডেটা পড়ে-লেখে
+  if(/\.github\.io$/.test(location.hostname)||/[?&]api=live/.test(location.search)){
+    const tk=()=>lsGet('cc-token')||'';
+    const call=(fn,...args)=>fetch(API_URL,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})
+      .then(r=>{if(!r.ok)throw new Error('network');return r.json()}).then(j=>{if(!j.ok)throw new Error(j.error||'error');return j.data});
+    return {preview:false,login:pw=>call('login',pw),getData:m=>call('getData',m,tk()),addPost:d=>call('addPost',d,tk()),updatePost:(i,x)=>call('updatePost',i,x,tk()),deletePost:i=>call('deletePost',i,tk())};
+  }
+  const t=new Date(),off=n=>{const x=new Date(t);x.setDate(x.getDate()+n);return ymd(x)},now=Date.now();
+  const team=['রাফি','নুসরাত','সাকিব'];
+  const base={occasion:'',slot:1,category:'',title:'',visual:'',caption:'',contentName:'',notes:'',audience:'SSC ও HSC শিক্ষার্থী',status:'idea',ref:'',output:'',assignee:'',brand:'etp',platform:'FB + IG',format:'',uploadDate:''};
+  // ডিসেম্বর ২০২৬-এর প্ল্যান: দিনে ৩টা পোস্ট, শুধু ক্যাটাগরি
+  const PLAN=['02:কুইজ,প্রোমো,রিসোর্স','03:টিপস,প্রোমো,ডেইলি এক্সাম','04:কুইজ,টেস্টিমোনিয়াল,হিউমার','05:টিপস,প্রোমো,নিউজ','06:কুইজ,অভিভাবক,ডেইলি এক্সাম','07:টিপস,প্রোমো,হিউমার','08:কুইজ,প্রোমো,রিসোর্স','09:টিপস,কনটেস্ট,ডেইলি এক্সাম','10:কুইজ,প্রোমো,মোটিভেশন','11:টিপস,টেস্টিমোনিয়াল,হিউমার','12:হিউমার,প্রোমো,রিসোর্স','13:টিপস,প্রোমো,ডেইলি এক্সাম','14:দিবস,কুইজ,প্রোমো|শহীদ বুদ্ধিজীবী দিবস','15:টিপস,প্রোমো,হিউমার','16:দিবস,কুইজ,মোটিভেশন|বিজয় দিবস','17:টিপস,প্রোমো,ডেইলি এক্সাম','18:কুইজ,টেস্টিমোনিয়াল,হিউমার','19:টিপস,প্রোমো,নিউজ','20:কুইজ,অভিভাবক,রিসোর্স','21:টিপস,প্রোমো,টিজার','22:কুইজ,প্রোমো,টিজার','23:টিপস,টিজার,ডেইলি এক্সাম','24:অফার,প্রোমো,হিউমার','25:টিপস,টেস্টিমোনিয়াল,মোটিভেশন','26:প্রোমো,অফার,রিসোর্স','27:টিপস,প্রোমো,ডেইলি এক্সাম','28:রিসোর্স,প্রোমো,হিউমার','29:টিপস,অফার,মোটিভেশন','30:কনটেস্ট,প্রোমো,ডেইলি এক্সাম','31:মোটিভেশন,অফার,টেস্টিমোনিয়াল'];
+  const QUIZ={"02": "প্রশ্ন (SSC গণিত): 2x = 10 হলে x-এর মান কত?\n\nক) 2\nখ) 5\nগ) 8\nঘ) 20\n\nসঠিক উত্তর কমেন্টে লেখো\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): খ) 5", "04": "প্রশ্ন (বাংলা ব্যাকরণ): \"সূর্য\" শব্দের সমার্থক শব্দ কোনটি?\n\nক) চন্দ্র\nখ) রবি\nগ) শশী\nঘ) তারা\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): খ) রবি", "06": "প্রশ্ন (পদার্থবিজ্ঞান): বলের SI একক কোনটি?\n\nক) জুল\nখ) ওয়াট\nগ) নিউটন\nঘ) প্যাসকেল\n\nসঠিক উত্তর কমেন্টে লেখো\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): গ) নিউটন", "08": "প্রশ্ন (রসায়ন): সাধারণ লবণের রাসায়নিক নাম কী?\n\nক) সোডিয়াম ক্লোরাইড\nখ) পটাশিয়াম ক্লোরাইড\nগ) ক্যালসিয়াম কার্বনেট\nঘ) সোডিয়াম হাইড্রক্সাইড\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): ক) সোডিয়াম ক্লোরাইড", "10": "Question (English): Choose the synonym of \"Big\".\n\nA) Small\nB) Large\nC) Thin\nD) Short\n\nComment your answer!\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): B) Large", "14": "প্রশ্ন (শহীদ বুদ্ধিজীবী দিবস): শহীদ বুদ্ধিজীবী দিবস পালিত হয় কোন তারিখে?\n\nক) ২১ ফেব্রুয়ারি\nখ) ২৬ মার্চ\nগ) ১৪ ডিসেম্বর\nঘ) ১৬ ডিসেম্বর\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): গ) ১৪ ডিসেম্বর", "16": "প্রশ্ন (মুক্তিযুদ্ধ): মুক্তিযুদ্ধের সময় বাংলাদেশকে কয়টি সেক্টরে ভাগ করা হয়েছিল?\n\nক) ৯টি\nখ) ১০টি\nগ) ১১টি\nঘ) ১২টি\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): গ) ১১টি", "18": "প্রশ্ন (জীববিজ্ঞান): কোষের \"শক্তিঘর\" বলা হয় কোনটিকে?\n\nক) রাইবোসোম\nখ) মাইটোকন্ড্রিয়া\nগ) নিউক্লিয়াস\nঘ) গলগি বস্তু\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): খ) মাইটোকন্ড্রিয়া", "20": "প্রশ্ন (উচ্চতর গণিত): sin 90°-এর মান কত?\n\nক) 0\nখ) 1/2\nগ) 1\nঘ) √3/2\n\nসঠিক উত্তর কমেন্টে লেখো\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): গ) 1", "22": "প্রশ্ন (সাধারণ বিজ্ঞান): প্রাপ্তবয়স্ক মানুষের শরীরে কয়টি হাড় থাকে?\n\nক) ১০৬টি\nখ) ২০৬টি\nগ) ৩০৬টি\nঘ) ৪০৬টি\n\nসঠিক উত্তর কমেন্টে লেখো\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): খ) ২০৬টি"};
+  const FMT={"প্রোমো": "রিল · স্ক্রিন-রেকর্ড", "টিপস": "রিল · টকিং-হেড", "কুইজ": "স্কয়ার ইমেজ", "হিউমার": "রিল · স্কিট", "ডেইলি এক্সাম": "ইমেজ · টেমপ্লেট কার্ড", "রিসোর্স": "ইমেজ কার্ড", "টেস্টিমোনিয়াল": "ভিডিও", "মোটিভেশন": "রিল · গল্প", "অফার": "ইমেজ · ব্যানার", "টিজার": "ছোট ভিডিও", "কনটেস্ট": "ইমেজ কার্ড", "নিউজ": "ইমেজ · তথ্য কার্ড", "অভিভাবক": "ইমেজ কার্ড", "দিবস": "ইমেজ · পোস্টার"};
+  let store=[];PLAN.forEach(d=>{const [head,occ]=d.split('|'),[dd,cats]=head.split(':');
+    cats.split(',').forEach((c,i)=>store.push({id:'p'+dd+i,date:'2026-12-'+dd,slot:i+1,category:c,occasion:occ||'',format:FMT[c]||'',visual:c==='কুইজ'?(QUIZ[dd]||''):''}))});
+  store=store.map((p,i)=>Object.assign({},base,{audience:''},p,{createdAt:now+i,updatedAt:now+i}));
+  const later=v=>new Promise(r=>setTimeout(()=>r(JSON.parse(JSON.stringify(v))),220));
+  return {preview:true,login:pw=>pw==='demo'?later('demo-token'):new Promise((_,j)=>setTimeout(()=>j(new Error('wrong_password')),400)),
+    getData:m=>later({posts:store.filter(p=>p.date.slice(0,7)===m),team,sheetUrl:''}),
+    addPost:x=>{const p=Object.assign({},base,x,{id:'p'+Date.now(),createdAt:Date.now(),updatedAt:Date.now()});store.push(p);return later({id:p.id,updatedAt:p.updatedAt})},
+    updatePost:(id,patch)=>{const p=store.find(p=>p.id===id);if(!p)return Promise.reject(new Error('not_found'));Object.assign(p,patch,{updatedAt:Date.now()});return later({updatedAt:p.updatedAt})},
+    deletePost:id=>{if(!store.some(p=>p.id===id))return Promise.reject(new Error('not_found'));store=store.filter(p=>p.id!==id);return later(true)}};
+})();
+
+/* ---------- প্রতিযোগীর রেফারেন্স (আইডিয়া): ক্যাটাগরি অনুযায়ী, ডিসেম্বর কনটেন্ট প্ল্যান ডক থেকে ---------- */
+const PG={'10 Minute School':'https://www.facebook.com/10minuteschool','Chorcha':'https://www.facebook.com/chorcha.net','Shikho':'https://www.facebook.com/shikho.bangladesh','Nagad':'https://www.facebook.com/MyNagad','bKash':'https://www.facebook.com/bkashlimited','Banglalink':'https://www.facebook.com/banglalinkdigital','Grameenphone':'https://www.facebook.com/Grameenphone'};
+const COMP=[
+ [/প্রোমো|ফিচার/,'Banglalink-এর "মুক্ত" অ্যাপ রিল, Nagad-এর বায়োমেট্রিক লগ-ইন ভিডিও, Shikho-র EduTab রিল',['Banglalink','Nagad','Shikho']],
+ [/টিপস/,'10 Minute School: "পরীক্ষায় দ্রুত লেখার ৪টি কৌশল", "তুমি কত নম্বর ভুলটা করো?"',['10 Minute School']],
+ [/কুইজ/,'Nagad: "উত্তর দেখুন প্রথম কমেন্টে"। নভেম্বরে আমাদের নিজেদের কুইজ পোস্টগুলোও',['Nagad']],
+ [/হিউমার|স্কিট|ট্রেন্ড|মিম/,'Chorcha-র Cheero ও GTA পোস্ট, 10MS-এর শিক্ষকদের স্কিট, bKash-এর GTA 6 পোস্ট',['Chorcha','10 Minute School','bKash']],
+ [/ডেইলি|এক্সাম|লাইভ/,'Chorcha-র "আজকের লাইভ ক্লাস - চর্চা অ্যাপ!" কার্ড',['Chorcha']],
+ [/রিসোর্স|সাজেশন/,'10MS: "সাজেশন পেতে তোমার ক্লাস লিখে কমেন্ট করো!"',['10 Minute School']],
+ [/টেস্টিমোনিয়াল|রেজাল্ট/,'Shikho-র "ডেডিকেশন, কনফিডেন্স আর Shikho-র গাইডলাইন" সিরিজ, Chorcha-র "১৪০০+ GPA-5"',['Shikho','Chorcha']],
+ [/মোটিভেশন/,'Chorcha-র "It\'s Okay" সিরিজ',['Chorcha']],
+ [/অফার|ডিসকাউন্ট/,'bKash-এর Amazing Week, Nagad-এর Magic Hour',['bKash','Nagad']],
+ [/টিজার|হাইপ/,'Chorcha-র "কী আনবক্স হচ্ছে চর্চার অফিসে?", Shikho-র "পুকি আপু কী নিয়ে আসছেন?"',['Chorcha','Shikho']],
+ [/কনটেস্ট|চ্যালেঞ্জ/,'Chorcha-র iPad কনটেস্ট, Shikho-র Lucky EduTab',['Chorcha','Shikho']],
+ [/নিউজ|বোর্ড/,'Chorcha-র ঢাবি ভর্তি ইউনিটের তথ্য কার্ড',['Chorcha']],
+ [/অভিভাবক/,'Shikho: "প্রিয় অভিভাবক! কিছু কথা আপনার জন্য", 10MS-এর বৃত্তি পোস্ট',['Shikho','10 Minute School']],
+ [/দিবস/,'Grameenphone-এর দিবসের পোস্ট',['Grameenphone']],
+];
+function compRef(cat){const c=String(cat||'').trim();if(!c)return null;const m=COMP.find(x=>x[0].test(c));if(!m)return null;
+  return h('div',{class:'comp'},h('div',{class:'ic'},'💡'),h('div',{class:'cb'},h('div',{class:'cl'},'প্রতিযোগীর রেফারেন্স (আইডিয়া)'),h('div',{class:'ct'},m[1]),
+    h('div',{class:'cp'},m[2].map(n=>h('a',{href:PG[n],target:'_blank',rel:'noopener noreferrer'},n+' ↗')))))}
+
+/* ---------- অবস্থা ---------- */
+const S={ym:todayStr().slice(0,7),sel:todayStr(),posts:[],team:[],sheetUrl:'',me:lsGet('cc-me')||'',loaded:false,stale:false,err:false,
+  pending:0,cardsDirty:false,open:new Set(),shut:new Set(),foldSeen:new Set(),confirmDel:null,focusNew:null,lastDay:''};
+let seq=0,toastT=null;
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3000)}
+function errText(e){const m=String(e&&e.message||e);
+  if(m.includes('busy'))return 'অন্য কেউ একই সময়ে সেভ করছিল, আবার চেষ্টা করুন';
+  if(m.includes('not_found'))return 'পোস্টটা পাওয়া যায়নি, হয়তো কেউ মুছে ফেলেছে';
+  if(m.includes('bad_date'))return 'তারিখ ঠিক নেই';
+  return 'সেভ হয়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন'}
+
+async function load(quiet){
+  const my=++seq,ym=S.ym;
+  if(!quiet){S.loaded=false;S.posts=[];S.err=false;S.stale=false;render()}
+  try{const r=await api.getData(ym);if(my!==seq)return;
+    S.posts=r.posts||[];S.team=r.team||[];S.sheetUrl=r.sheetUrl||'';S.loaded=true;S.err=false;S.stale=false}
+  catch(e){if(my!==seq)return;if(isAuthErr(e)){showGate(e);return}if(S.loaded)S.stale=true;else S.err=true}
+  render()}
+
+/* শিটে লেখা: স্ক্রিনে আগে বদলাই, ব্যর্থ হলে আগের অবস্থায় ফেরাই */
+async function write(o){
+  S.pending++;seq++;
+  if(o.apply){o.apply();if(o.redraw!==false)render()}
+  if(o.ind){o.ind.textContent='● সেভ হচ্ছে…';o.ind.className='save'}
+  try{const r=await o.call();if(o.ind){o.ind.textContent='✓ শিটে সেভ হয়েছে';o.ind.className='save ok'}return r||true}
+  catch(e){if(isAuthErr(e)){if(o.revert)o.revert();showGate(e);render();return false}if(o.revert)o.revert();if(o.ind){o.ind.textContent='✕ '+errText(e);o.ind.className='save err'}else toast(errText(e));render();return false}
+  finally{S.pending--;if(!S.pending)load(true)}}
+
+const dayPosts=ds=>S.posts.filter(p=>p.date===ds).sort((a,b)=>(a.slot||9)-(b.slot||9)||(a.createdAt||0)-(b.createdAt||0));
+const isLate=(p,t)=>p.status!=='up'&&p.date<t;
+const isDone=p=>p.status==='done'||p.status==='up';
+function cardsFocused(){const a=document.activeElement;return !!(a&&$('cards').contains(a)&&a.matches('input,textarea,select'))}
+function niceDate(ds){const [y,m,d]=ds.split('-').map(Number);return bn(d)+' '+MONTHS[m-1]+', '+WD[new Date(y,m-1,d).getDay()]}
+
+/* ---------- আঁকা ---------- */
+function render(){
+  const t=todayStr();
+  $('sheetnav').hidden=$('sheetbtn').hidden=!S.sheetUrl;
+  if(S.sheetUrl){$('sheetnav').href=S.sheetUrl;$('sheetbtn').href=S.sheetUrl}
+  renderMe();renderHero(t);renderStats(t);renderNotice();renderCal(t);
+  if(cardsFocused())S.cardsDirty=true;else renderDay();
+}
+
+function renderMe(){
+  const sel=$('me'),names=S.team.slice();
+  if(S.me&&!names.includes(S.me))names.push(S.me);
+  const want=['',...names].join('|'),have=[...sel.options].map(o=>o.value).join('|');
+  if(want!==have)sel.replaceChildren(h('option',{value:''},'Creative টিম'),...names.map(n=>h('option',{value:n},n)));
+  sel.value=S.me;$('meav').textContent=(S.me||'C').slice(0,1)}
+
+function renderHero(t){
+  const hr=new Date().getHours(),g=hr<5?'শুভ রাত্রি':hr<12?'শুভ সকাল':hr<16?'শুভ দুপুর':hr<18?'শুভ বিকেল':hr<20?'শুভ সন্ধ্যা':'শুভ রাত্রি';
+  $('greet').textContent=g+', '+(S.me||'Creative টিম');
+  const [y,m,d]=t.split('-').map(Number),wd=new Date(y,m-1,d).getDay();
+  $('hsub').textContent=WD[wd]+', '+bn(d)+' '+MONTHS[m-1]+' '+bn(y)+' · E-Test Paper · Admission Assistant';
+  const tp=S.ym===t.slice(0,7)?dayPosts(t):[];
+  const streak=(()=>{let n=0;const x=new Date();x.setDate(x.getDate()-1);for(let i=0;i<40;i++){const ps=dayPosts(ymd(x));if(ps.length>=PER_DAY&&ps.every(p=>p.status==='up')){n++;x.setDate(x.getDate()-1)}else break}return n})();
+  $('hpills').replaceChildren(...[h('span',{class:'pill'},h('i'),'আজ '+bn(tp.length)+'/'+bn(PER_DAY)+' পোস্ট প্ল্যান করা'),
+    streak?h('span',{class:'pill y'},'🔥 '+bn(streak)+' দিন টানা সব আপলোড'):null].filter(Boolean));
+  const sq=[];
+  for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const ds=ymd(x),ps=dayPosts(ds),upn=ps.filter(p=>p.status==='up').length;
+    const cls=ds.slice(0,7)!==S.ym?'s-none':upn>=PER_DAY?'s-all':upn>0||ps.some(isDone)?'s-part':ps.length&&ds<t?'s-late':'s-none';
+    sq.push(h('button',{type:'button',class:i===0?'now':'',title:niceDate(ds)+' · '+bn(upn)+'/'+bn(PER_DAY)+' আপলোড',onclick:()=>goDay(ds)},h('span',{class:cls}),WD_EN[x.getDay()].slice(0,2)))}
+  $('l7').replaceChildren(...sq);
+  const all=S.posts,goal=new Date(y,m,0).getDate()*PER_DAY;
+  const tint={idea:'rgba(255,255,255,.12)',wip:'rgba(245,158,11,.25)',done:'rgba(91,91,240,.4)',up:'rgba(16,185,129,.3)'};
+  const slotRows=[1,2,3].map(n=>{const p=tp.find(x=>x.slot===n);
+    return h('div',{class:'sl'},h('b',null,n),h('span',null,p?(p.title||'(টাইটেল নেই)'):'— খালি —'),p?h('em',{style:'background:'+tint[p.status]},STATUS[p.status]):null)});
+  $('todaybox').replaceChildren(
+    h('div',{class:'row'},h('span',{class:'k'},'TODAY'),h('span',{class:'k'},'দিনে '+bn(PER_DAY)+'টি পোস্ট')),
+    h('div',{class:'grid3'},
+      h('div',null,h('div',{class:'lab'},'প্ল্যান'),h('div',{class:'val'},tp.length+'/'+PER_DAY)),
+      h('div',null,h('div',{class:'lab'},'ডিজাইন শেষ'),h('div',{class:'val'},tp.filter(isDone).length+'')),
+      h('div',null,h('div',{class:'lab'},'আপলোড'),h('div',{class:'val g'},tp.filter(p=>p.status==='up').length+''))),
+    h('div',{class:'slots'},slotRows),
+    h('div',{class:'grid2'},
+      h('div',null,h('div',{class:'lab'},'এই মাস ('+MONTHS[Number(S.ym.slice(5))-1]+')'),h('div',{style:'font-size:14px'},h('span',{class:'num',style:'color:#34D399;font-weight:700'},all.length+''),' / '+goal+' পোস্ট')),
+      h('div',null,h('div',{class:'lab'},'আউটপুট লিংক জমা'),h('div',{style:'font-size:14px'},h('span',{class:'num',style:'font-weight:700'},all.filter(p=>isUrl(p.output)).length+''),' / '+all.length))));
+}
+
+function renderStats(t){
+  const all=S.posts,[y,m]=S.ym.split('-').map(Number),goal=new Date(y,m,0).getDate()*PER_DAY,n=all.length;
+  const dn=all.filter(isDone).length,up=all.filter(p=>p.status==='up').length,late=all.filter(p=>isLate(p,t)).length,out=all.filter(p=>isUrl(p.output)).length;
+  const pc=(a,b)=>b?Math.round(a/b*100)+'%':'০%';
+  const st=(c,cs,ic,l,v,s)=>h('div',{class:'stat',style:'--c:'+c+';--cs:'+cs},h('div',{class:'ic',html:ICON[ic]}),h('div',{style:'min-width:0'},h('div',{class:'l'},l),h('b',null,v),h('small',null,s)));
+  $('stats').replaceChildren(
+    st('var(--brand)','var(--brand-soft)','target','মাসের লক্ষ্য',n+' / '+goal,pc(n,goal)+' পোস্ট প্ল্যান করা'),
+    st('#8B5CF6','#F1EBFE','brush','ডিজাইন শেষ',dn+' / '+n,pc(dn,n)+' সম্পন্ন'),
+    st('var(--green)','var(--green-soft)','up','আপলোড হয়েছে',up+' / '+n,pc(up,n)+' পোস্ট লাইভ'),
+    st('var(--red)','var(--red-soft)','clock','তারিখ পেরিয়ে বাকি',late+'',late?'দ্রুত আপলোড করুন':'সব সময়মতো'),
+    st('#0EA5E9','#E0F4FD','out','আউটপুট লিংক',out+' / '+n,'Drive লিংক জমা'));
+}
+
+function renderNotice(){
+  const notes=[];
+  if(api.preview)notes.push(h('div',{class:'note'},'প্রিভিউ মোড: নমুনা ডেটা দেখাচ্ছে, কিছুই Google Sheet-এ সেভ হচ্ছে না।'));
+  if(S.err)notes.push(h('div',{class:'note'},'Google Sheet থেকে ডেটা আনা যায়নি।',h('button',{type:'button',onclick:()=>load(false)},'আবার চেষ্টা করুন')));
+  else if(S.stale)notes.push(h('div',{class:'note'},'Google Sheet-এর সাথে সংযোগ পাওয়া যাচ্ছে না, তথ্য পুরোনো হতে পারে।'));
+  else if(!S.loaded)notes.push(h('div',{class:'note'},'Google Sheet থেকে পোস্ট লোড হচ্ছে…'));
+  if(S.loaded&&!S.team.length&&!api.preview)notes.push(h('div',{class:'note'},'টিমের নাম যোগ করতে Google Sheet-এর “Team” ট্যাবে নাম লিখুন।'));
+  $('notice').replaceChildren(...notes)}
+
+function renderCal(t){
+  const [y,m]=S.ym.split('-').map(Number),dim=new Date(y,m,0).getDate(),lead=(new Date(y,m-1,1).getDay()+1)%7;
+  $('mlabel').textContent=MONTHS_EN[m-1]+' '+y;
+  const all=S.posts;
+  $('calsum').replaceChildren(
+    h('span',null,h('b',null,all.length+''),' পোস্ট'),h('span',{style:'color:var(--brand)'},h('b',null,all.filter(isDone).length+''),' ডিজাইন শেষ'),
+    h('span',{style:'color:var(--green-ink)'},h('b',null,all.filter(p=>p.status==='up').length+''),' আপলোড'),
+    h('span',{style:'color:var(--red-ink)'},h('b',null,all.filter(p=>isLate(p,t)).length+''),' পেরিয়ে বাকি'));
+  const cells=CAL_WD.map(w=>h('div',{class:'wd'},w));
+  for(let i=0;i<lead;i++)cells.push(h('div'));
+  for(let d=1;d<=dim;d++){const ds=S.ym+'-'+p2(d),ps=dayPosts(ds),wd=new Date(y,m-1,d).getDay();
+    const bars=[];for(let i=0;i<Math.max(PER_DAY,ps.length);i++){const p=ps[i];bars.push(h('span',{class:p?(isLate(p,t)?'b-late':'b-'+p.status):''}))}
+    cells.push(h('button',{type:'button',class:'cell'+(ds===S.sel?' sel':'')+(wd===5?' fri':'')+(ds<t?' past':''),'aria-pressed':ds===S.sel?'true':'false',
+      'aria-label':niceDate(ds)+', '+bn(ps.length)+'টি পোস্ট',onclick:()=>goDay(ds,false)},
+      h('span',{class:'dn'},d,ds===t?h('i'):null),
+      h('span',null,ps.length?h('span',{class:'cn'},ps.length+'/'+PER_DAY):null,h('span',{class:'bars',style:'margin-top:3px'},bars))))}
+  $('calgrid').replaceChildren(...cells)}
+
+function renderDay(){
+  S.cardsDirty=false;
+  const ds=S.sel,ps=dayPosts(ds),d=Number(ds.slice(8)),occ=(ps.find(p=>p.occasion)||{}).occasion;
+  $('dayhead').replaceChildren(...[h('h2',null,niceDate(ds)),
+    h('span',{class:'tag'+(ps.length>=PER_DAY?' g':'')},'দিন '+bn(d)+' · '+ps.length+'/'+PER_DAY+' পোস্ট'),
+    ds===todayStr()?h('span',{class:'tag g'},'আজ'):null,
+    occ?h('span',{class:'occ'},'🎌 '+occ):null].filter(Boolean));
+  const cards=ps.map((p,i)=>card(p,i));
+  if(S.loaded){const used=new Set(ps.map(p=>p.slot));let n=1;
+    for(let i=ps.length;i<PER_DAY;i++){while(used.has(n))n++;used.add(n);cards.push(emptySlot(ds,n))}}
+  const key=S.sel+'|'+S.loaded;$('cards').classList.toggle('anim',S.lastDay!==key);S.lastDay=key;
+  $('cards').replaceChildren(...cards);
+  if(S.focusNew){const el=document.querySelector('[data-id="'+S.focusNew+'"] .ttl');S.focusNew=null;if(el)el.focus()}
+}
+
+function emptySlot(ds,n){
+  const b=h('button',{class:'addbtn',type:'button',onclick:async()=>{
+    b.disabled=true;b.textContent='যোগ হচ্ছে…';
+    const data={date:ds,slot:n,title:'',status:'idea',brand:lsGet('cc-brand')||'etp',platform:lsGet('cc-platform')||'FB + IG',audience:lsGet('cc-aud')||'SSC ও HSC শিক্ষার্থী',assignee:S.me};
+    const r=await write({call:()=>api.addPost(data)});
+    if(r&&r.id){S.posts.push(Object.assign({id:r.id,createdAt:Date.now(),updatedAt:r.updatedAt||Date.now(),occasion:'',category:'',visual:'',caption:'',contentName:'',notes:'',ref:'',output:'',format:'',uploadDate:''},data));S.focusNew=r.id;render()}
+    else{b.disabled=false;b.textContent='＋ পোস্ট '+bn(n)+' যোগ করুন'}}},'＋ পোস্ট '+bn(n)+' যোগ করুন');
+  return h('div',{class:'slot','data-slot':n},h('div',{style:'font-family:var(--num);font-size:12px;letter-spacing:.12em'},'POST '+n+' · খালি'),b)}
+
+/* একটা পোস্ট কার্ড: প্রতিটা ঘর সরাসরি এডিট করা যায়, বদলালে শুধু সেই ঘর শিটে যায় */
+function card(p,i){
+  const [y,m,d]=p.date.split('-').map(Number),wd=new Date(y,m-1,d).getDay(),t=todayStr();
+  const ind=h('span',{class:'save'},'');
+  const save=(patch,redraw)=>{const prev={};for(const k in patch)prev[k]=p[k];
+    return write({ind,redraw,apply:()=>Object.assign(p,patch),revert:()=>Object.assign(p,prev),call:()=>api.updatePost(p.id,patch)})};
+  const txt=(k,cls,ph,multi,label,type)=>{
+    const el=h(multi?'textarea':'input',{class:'in '+(cls||''),placeholder:ph,value:p[k]||'','aria-label':label||ph,rows:multi?1:null,spellcheck:'false',type:multi?null:(type||'text')});
+    el.addEventListener('change',()=>{const v=el.value.trim();if(v===(p[k]||''))return;if(k==='audience')lsSet('cc-aud',v);save({[k]:v},k==='ref'||k==='output'?undefined:false)});
+    if(!multi)el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}});
+    return el};
+  const sel=(k,opts,cls,label)=>{
+    const el=h('select',{class:cls,'aria-label':label},Object.keys(opts).map(v=>h('option',{value:v},opts[v])));
+    el.value=p[k]||Object.keys(opts)[0];
+    el.addEventListener('change',()=>{if(k==='brand')lsSet('cc-brand',el.value);if(k==='platform')lsSet('cc-platform',el.value);save({[k]:el.value},k==='assignee'?undefined:false)});
+    return el};
+  const link=(k,ic,label,ph)=>{const v=p[k]||'',pv=previewOf(v);
+    return h('div',{class:'lk '+k+(isUrl(v)?' has':'')},h('div',{class:'ic',html:ICON[ic]}),
+      h('label',null,h('span',null,label),txt(k,'',ph,false,label,'url')),
+      pv?h('button',{class:'eyeb',type:'button',title:'ড্যাশবোর্ডেই '+pv.kind+' দেখুন',onclick:()=>openViewer(pv,label)},'👁 প্রিভিউ'):null,
+      h('a',{href:isUrl(v)?v:'#',target:'_blank',rel:'noopener noreferrer','aria-disabled':isUrl(v)?'false':'true'},'খুলুন ↗'))};
+  // খোলা/বন্ধ করা যায় এমন অংশ: Image content (এডিটরের জন্য) আর Facebook caption (যে পোস্ট দেবে তার জন্য)
+  const fold=(key,label,field,ph)=>{const id=p.id+':'+key,isOpen=!S.shut.has(id),first=(p[field]||'').split('\n').find(x=>x.trim())||'';
+    const toggle=()=>{isOpen?S.shut.add(id):S.shut.delete(id);lsSet('cc-fold-'+key,isOpen?'0':'1');renderDay()};
+    return h('div',{class:'sec'+(isOpen?'':' shut')},
+      h('div',{class:'lb'},h('button',{class:'tg',type:'button','aria-expanded':String(isOpen),onclick:toggle},label,h('span',{class:'chev'},'▼')),
+        key==='fb'?h('button',{class:'copy',type:'button',onclick:()=>copyCap(p),html:ICON.copy+'Copy caption'}):null),
+      isOpen?h('div',{class:key==='img'?'vis':'cap'},txt(field,'',ph,true,label))
+            :h('button',{class:'peek',type:'button',onclick:toggle},first||'খালি, লিখতে চাপুন'))};
+  const plat={};[...new Set([...PLATFORMS,p.platform||'FB + IG'])].forEach(x=>plat[x]=x);
+  const people={'':'দায়িত্বে: কেউ নয়'};[...new Set([...S.team,p.assignee].filter(Boolean))].forEach(n=>people[n]=n===S.me?n+' (আমি)':n);
+  const status=h('select',{class:'ss '+(p.status||'idea'),'aria-label':'স্ট্যাটাস'},Object.keys(STATUS).map(v=>h('option',{value:v},STATUS[v])));
+  status.value=p.status||'idea';
+  status.addEventListener('change',()=>{const v=status.value;save({status:v,uploadDate:v==='up'?(p.uploadDate||todayStr()):''})});
+  const open=S.open.has(p.id);
+  ['img','fb'].forEach(k=>{const id=p.id+':'+k;if(!S.foldSeen.has(id)){S.foldSeen.add(id);if(lsGet('cc-fold-'+k)==='0')S.shut.add(id)}});
+  const cat=txt('category','cat','ক্যাটাগরি',false,'ক্যাটাগরি');cat.setAttribute('list','cats');
+  return h('article',{class:'card','data-id':p.id},
+    h('div',{class:'ctop'},
+      h('div',{class:'pno'},h('div',{class:'n'},p.slot||i+1),h('div',null,h('div',{class:'t'},'POST '+(p.slot||i+1)),h('div',{class:'d'},WD_EN[wd]+', '+MONTHS_EN[m-1].slice(0,3)+' '+d))),
+      h('div',{class:'cmeta'},sel('platform',plat,'in','প্ল্যাটফর্ম'),txt('format','','ফরম্যাট, যেমন Carousel (5)',false,'ফরম্যাট'))),
+    h('div',{class:'cbody'},
+      h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;align-items:center'},cat,isLate(p,t)?h('span',{class:'late'},'তারিখ পেরিয়েছে'):null),
+      txt('title','ttl','পোস্টের টাইটেল লিখুন',true,'পোস্টের টাইটেল'),
+      fold('img','Image content','visual','ছবিতে কী থাকবে: লেখা, রং, লেআউট…'),
+      fold('fb','Facebook caption','caption','ক্যাপশন, CTA আর হ্যাশট্যাগ সব এখানে লিখুন…'),
+      h('div',{class:'links'},compRef(p.category),link('ref','ref','রেফারেন্স লিংক','https://… (ডিজাইনের রেফারেন্স)'),link('output','out','আউটপুট লিংক (Google Drive)','কাজ শেষে Drive লিংক দিন'))),
+    h('div',{class:'cfoot'},status,sel('assignee',people,'chip','দায়িত্বে'),h('span',{class:'spacer'}),ind,
+      h('button',{class:'mbtn',type:'button','aria-expanded':open?'true':'false',onclick:()=>{open?S.open.delete(p.id):S.open.add(p.id);renderDay()}},open?'কম দেখান ▴':'আরও ▾')),
+    open?h('div',{class:'more'},
+      h('label',null,'কনটেন্ট নাম',txt('contentName','','যেমন: ৩০ দিনের প্ল্যান',false,'কনটেন্ট নাম')),
+      h('label',null,'অডিয়েন্স',txt('audience','','যেমন: SSC ও HSC শিক্ষার্থী',false,'অডিয়েন্স')),
+      h('label',{class:'w'},'ফিচার / নোট',txt('notes','','টিমের জন্য নোট',true,'ফিচার / নোট')),
+      h('label',null,'দিবস',txt('occasion','','যেমন: বিজয় দিবস',false,'দিবস')),
+      h('label',null,'ব্র্যান্ড',sel('brand',BRAND,'','ব্র্যান্ড')),
+      p.uploadDate?h('label',{class:'w'},'আপলোডের তারিখ: '+niceDate(p.uploadDate)):null,
+      S.confirmDel===p.id
+        ?h('div',{class:'confirm'},h('span',null,'এই পোস্ট মুছবেন? Google Sheet থেকেও মুছে যাবে।'),
+            h('button',{class:'yes',type:'button',onclick:async()=>{S.confirmDel=null;const r=await write({call:()=>api.deletePost(p.id),apply:()=>{S.posts=S.posts.filter(x=>x.id!==p.id)}});if(r)toast('পোস্ট মুছে ফেলা হয়েছে')}},'হ্যাঁ, মুছুন'),
+            h('button',{type:'button',onclick:()=>{S.confirmDel=null;renderDay()}},'না'))
+        :h('button',{class:'del',type:'button',onclick:()=>{S.confirmDel=p.id;renderDay()}},'পোস্ট মুছে ফেলুন')):null);
+}
+
+/* ---------- লিংকের প্রিভিউ ---------- */
+function previewOf(u){
+  if(!isUrl(u))return null;
+  let m=u.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]{15,})/);
+  if(m)return {kind:'Google Drive ফোল্ডার',embed:'https://drive.google.com/embeddedfolderview?id='+m[1]+'#grid',url:u};
+  m=u.match(/(?:drive|docs)\.google\.com\/.*?(?:\/d\/|[?&]id=)([\w-]{15,})/);
+  if(m)return {kind:'Google Drive ফাইল',thumb:'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1000',embed:'https://drive.google.com/file/d/'+m[1]+'/preview',url:u};
+  m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
+  if(m)return {kind:'YouTube ভিডিও',thumb:'https://i.ytimg.com/vi/'+m[1]+'/hqdefault.jpg',embed:'https://www.youtube-nocookie.com/embed/'+m[1],url:u};
+  if(/\.(png|jpe?g|gif|webp|avif)(\?|#|$)/i.test(u))return {kind:'ছবি',thumb:u,img:u,url:u};
+  return null}
+function openViewer(pv,label){
+  $('vtitle').textContent=label+' · '+pv.kind;$('vopen').href=pv.url;
+  $('vbody').replaceChildren(pv.embed?h('iframe',{src:pv.embed,title:label+' প্রিভিউ',allow:'autoplay; encrypted-media; fullscreen',allowfullscreen:true}):h('img',{src:pv.img||pv.thumb,alt:label}));
+  $('viewer').showModal()}
+$('vclose').addEventListener('click',()=>$('viewer').close());
+$('viewer').addEventListener('close',()=>$('vbody').replaceChildren());
+$('viewer').addEventListener('click',e=>{if(e.target===$('viewer'))$('viewer').close()});
+
+function copyCap(p){
+  const text=(p.caption||'').trim();
+  if(!text){toast('ক্যাপশন এখনো লেখা হয়নি');return}
+  const fb=()=>{const ta=h('textarea',{style:'position:fixed;opacity:0'});ta.value=text;document.body.append(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'ক্যাপশন কপি হয়েছে':'কপি করা গেল না, ক্যাপশন সিলেক্ট করে Ctrl+C চাপুন')};
+  try{navigator.clipboard.writeText(text).then(()=>toast('ক্যাপশন কপি হয়েছে'),fb)}catch(e){fb()}}
+
+/* ---------- কন্ট্রোল ---------- */
+function select(ds){S.sel=ds;S.confirmDel=null;render();renderDay()}
+function goDay(ds,scroll=true){
+  const go=()=>{select(ds);if(scroll)$('day').scrollIntoView({behavior:'smooth',block:'start'})};
+  if(ds.slice(0,7)!==S.ym){S.ym=ds.slice(0,7);S.sel=ds;return load(false).then(go)}go();return Promise.resolve()}
+function shift(n){let [y,m]=S.ym.split('-').map(Number);m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}S.ym=y+'-'+p2(m);
+  S.sel=S.ym===todayStr().slice(0,7)?todayStr():S.ym+'-01';load(false)}
+$('prev').addEventListener('click',()=>shift(-1));$('next').addEventListener('click',()=>shift(1));
+$('gotoday').addEventListener('click',()=>goDay(todayStr()));
+$('newpost').addEventListener('click',()=>goDay(todayStr()).then(()=>{const b=document.querySelector('#cards .addbtn');if(b)b.click();else toast('আজকের ৩টা পোস্টই যোগ করা আছে')}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.nav .on').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  const g=b.dataset.go;if(g==='today')goDay(todayStr());else $(g).scrollIntoView({behavior:'smooth',block:'start'})}));
+$('me').addEventListener('change',e=>{S.me=e.target.value;lsSet('cc-me',S.me);render()});
+$('cards').addEventListener('focusout',()=>setTimeout(()=>{if(S.cardsDirty&&!cardsFocused())renderDay()},0));
+/* ---------- টিমের পাসওয়ার্ড ---------- */
+function isAuthErr(e){const m=String(e&&e.message||e);return m.includes('auth')||m.includes('no_password')}
+function gateText(e){const m=String(e&&e.message||e);
+  if(m.includes('wrong_password'))return 'পাসওয়ার্ড ঠিক হয়নি, আবার চেষ্টা করুন';
+  if(m.includes('too_many'))return 'অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে, ১০ মিনিট পরে আবার চেষ্টা করুন';
+  if(m.includes('no_password'))return 'টিমের পাসওয়ার্ড এখনো ঠিক করা হয়নি। যিনি ড্যাশবোর্ড চালান তাকে জানান।';
+  if(m.includes('auth'))return lsGet('cc-token')?'পাসওয়ার্ড বদলানো হয়েছে, নতুন পাসওয়ার্ড দিন':'';
+  return 'খোলা গেল না, ইন্টারনেট দেখে আবার চেষ্টা করুন'}
+function gateOpen(){return !$('gate').hidden}
+function showGate(e){$('gerr').textContent=e?gateText(e):'';lsSet('cc-token','');$('gate').hidden=false;setTimeout(()=>$('gpw').focus(),50)}
+$('gform').addEventListener('submit',async ev=>{ev.preventDefault();const pw=$('gpw').value;if(!pw)return;
+  $('gbtn').disabled=true;$('gbtn').textContent='যাচাই হচ্ছে…';$('gerr').textContent='';
+  try{const t=await api.login(pw);lsSet('cc-token',t);$('gpw').value='';$('gate').hidden=true;load(false)}
+  catch(e){$('gerr').textContent=gateText(e);$('gpw').select()}
+  finally{$('gbtn').disabled=false;$('gbtn').textContent='ড্যাশবোর্ড খুলুন'}});
+setInterval(()=>{if(!gateOpen()&&!document.hidden&&!S.pending&&S.loaded&&!cardsFocused())load(true)},POLL_MS);
+document.addEventListener('visibilitychange',()=>{if(!gateOpen()&&!document.hidden&&!S.pending&&S.loaded)load(true)});
+if(!api.preview&&!lsGet('cc-token')||api.preview&&/[?&]gate/.test(location.search))showGate();else load(false);
+})();
+</script>
+</body>
+</html>

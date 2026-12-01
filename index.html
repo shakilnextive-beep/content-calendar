@@ -42,6 +42,18 @@ button{cursor:pointer}
 .nav .on{background:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(91,91,240,.35)}
 .nav .on:hover{background:var(--brand)}
 .nav svg{width:18px;height:18px;flex:none}
+.plats{display:flex;flex-direction:column;gap:2px;padding:0 12px}
+.plats button{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;color:#C9D1E3;background:none;border:none;font-size:14px;text-align:left;cursor:pointer}
+.plats button:hover{background:var(--side2);color:#fff}
+.plats button.on{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+.plats .dot{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font:700 11px Inter,sans-serif;color:#fff;flex:none}
+.plats .add{color:#8892AA;font-size:13.5px}
+.plats form{display:flex;flex-direction:column;gap:6px;padding:6px 4px}
+.plats input{background:var(--side2);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 10px;color:#fff;font:inherit;font-size:14px}
+.plats .row{display:flex;gap:6px}
+.plats .row button{flex:1;justify-content:center;background:var(--brand);color:#fff;font-size:13px;padding:7px}
+.plats .row button.ghost{background:none;border:1px solid rgba(255,255,255,.15)}
+.plats .perr{color:#FCA5A5;font-size:12.5px}
 .side .me{margin-top:auto;border-top:1px solid rgba(255,255,255,.06);padding:14px 16px;display:flex;align-items:center;gap:10px}
 .av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#334155,#475569);display:grid;place-items:center;color:#fff;font-weight:600;flex:none;border:2px solid #2B3550}
 .side .me select{background:transparent;border:none;color:#fff;font-weight:600;font-size:14px;width:100%;cursor:pointer}
@@ -315,7 +327,7 @@ select.cat:focus{outline:2px solid var(--brand);outline-offset:1px}
 <body>
 <div class="app">
   <aside class="side">
-    <div class="logo"><div class="mk">CC</div><div><b>Content Calendar</b><small>E-Test Paper · Creative</small></div></div>
+    <div class="logo"><div class="mk">CC</div><div><b>Content Calendar</b><small id="logosub">E-Test Paper · Creative</small></div></div>
     <div class="navlab">MY WORK</div>
     <nav class="nav">
       <button type="button" class="on" data-go="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ড্যাশবোর্ড</button>
@@ -323,6 +335,8 @@ select.cat:focus{outline:2px solid var(--brand);outline-offset:1px}
       <button type="button" data-go="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>আজকের পোস্ট</button>
       <a id="sheetnav" target="_blank" rel="noopener noreferrer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg>Google Sheet ↗</a>
     </nav>
+    <div class="navlab">PLATFORMS</div>
+    <div class="plats" id="plats"></div>
     <div class="me"><div class="av" id="meav">C</div><div style="min-width:0;flex:1"><select id="me" aria-label="আমি কে"></select><small>আমার নাম বাছুন</small></div></div>
   </aside>
 
@@ -391,7 +405,9 @@ const PLAN=['02:কুইজ,প্রোমো,রিসোর্স','03:ট�
 const FMT={"প্রোমো": "রিল · স্ক্রিন-রেকর্ড", "টিপস": "রিল · টকিং-হেড", "কুইজ": "স্কয়ার ইমেজ", "হিউমার": "রিল · স্কিট", "ডেইলি এক্সাম": "ইমেজ · টেমপ্লেট কার্ড", "রিসোর্স": "ইমেজ কার্ড", "টেস্টিমোনিয়াল": "ভিডিও", "মোটিভেশন": "রিল · গল্প", "অফার": "ইমেজ · ব্যানার", "টিজার": "ছোট ভিডিও", "কনটেস্ট": "ইমেজ কার্ড", "নিউজ": "ইমেজ · তথ্য কার্ড", "অভিভাবক": "ইমেজ কার্ড", "দিবস": "ইমেজ · পোস্টার"};
 const CATS=['প্রোমো','টিপস','কুইজ','হিউমার','ডেইলি এক্সাম','রিসোর্স','টেস্টিমোনিয়াল','মোটিভেশন','অফার','টিজার','কনটেস্ট','নিউজ','অভিভাবক','দিবস'];
 const PLAN_MAP=(()=>{const m={};PLAN.forEach(d=>{const [head,occ]=d.split('|'),[dd,cats]=head.split(':');m['2026-12-'+dd]={cats:cats.split(','),occ:occ||''}});return m})();
-function planOf(ds,n){const d=PLAN_MAP[ds];if(!d||!d.cats[n-1])return null;const c=d.cats[n-1];return {cat:c,fmt:FMT[c]||'',occ:d.occ}}
+function planOf(ds,n){if(CUR_PLAT!=='etp')return null;const d=PLAN_MAP[ds];if(!d||!d.cats[n-1])return null;const c=d.cats[n-1];return {cat:c,fmt:FMT[c]||'',occ:d.occ}}
+// বর্তমান প্ল্যাটফর্ম (প্রোডাক্ট), প্রত্যেকটার নিজের Google Sheet
+let CUR_PLAT=lsGet('cc-plat')||'etp';
 const API_URL='https://script.google.com/macros/s/AKfycby8OmaUPZgUQ38bjKdIfUnlXgURSqAxCOEpcuyPDwWGR7okgJ9fMm5uSXWkPa6IE3XRZw/exec';
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const p2=n=>String(n).padStart(2,'0');
@@ -417,14 +433,14 @@ const api=(function(){
   if(window.google&&google.script&&google.script.run){
     const call=name=>(...args)=>new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[name](...args));
     const tk=()=>lsGet('cc-token')||'';
-    return {preview:false,login:call('login'),getData:m=>call('getData')(m,tk()),addPost:d=>call('addPost')(d,tk()),updatePost:(i,x)=>call('updatePost')(i,x,tk()),deletePost:i=>call('deletePost')(i,tk())};
+    return {preview:false,login:call('login'),addPlatform:n=>call('addPlatform')(n,tk()),getData:m=>call('getData')(m,tk(),CUR_PLAT),addPost:d=>call('addPost')(d,tk(),CUR_PLAT),updatePost:(i,x)=>call('updatePost')(i,x,tk(),CUR_PLAT),deletePost:i=>call('deletePost')(i,tk(),CUR_PLAT)};
   }
   // Google-এর বাইরে (GitHub Pages) থেকে খুললে Apps Script-এর এই ঠিকানায় ডেটা পড়ে-লেখে
   if(/\.github\.io$/.test(location.hostname)||/[?&]api=live/.test(location.search)){
     const tk=()=>lsGet('cc-token')||'';
     const call=(fn,...args)=>fetch(API_URL,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})
       .then(r=>{if(!r.ok)throw new Error('network');return r.json()}).then(j=>{if(!j.ok)throw new Error(j.error||'error');return j.data});
-    return {preview:false,login:pw=>call('login',pw),getData:m=>call('getData',m,tk()),addPost:d=>call('addPost',d,tk()),updatePost:(i,x)=>call('updatePost',i,x,tk()),deletePost:i=>call('deletePost',i,tk())};
+    return {preview:false,login:pw=>call('login',pw),addPlatform:n=>call('addPlatform',n,tk()),getData:m=>call('getData',m,tk(),CUR_PLAT),addPost:d=>call('addPost',d,tk(),CUR_PLAT),updatePost:(i,x)=>call('updatePost',i,x,tk(),CUR_PLAT),deletePost:i=>call('deletePost',i,tk(),CUR_PLAT)};
   }
   const t=new Date(),off=n=>{const x=new Date(t);x.setDate(x.getDate()+n);return ymd(x)},now=Date.now();
   const team=['রাফি','নুসরাত','সাকিব'];
@@ -433,11 +449,13 @@ const api=(function(){
   const QUIZ={"02": "প্রশ্ন (SSC গণিত): 2x = 10 হলে x-এর মান কত?\n\nক) 2\nখ) 5\nগ) 8\nঘ) 20\n\nসঠিক উত্তর কমেন্টে লেখো\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): খ) 5", "04": "প্রশ্ন (বাংলা ব্যাকরণ): \"সূর্য\" শব্দের সমার্থক শব্দ কোনটি?\n\nক) চন্দ্র\nখ) রবি\nগ) শশী\nঘ) তারা\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): খ) রবি", "06": "প্রশ্ন (পদার্থবিজ্ঞান): বলের SI একক কোনটি?\n\nক) জুল\nখ) ওয়াট\nগ) নিউটন\nঘ) প্যাসকেল\n\nসঠিক উত্তর কমেন্টে লেখো\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): গ) নিউটন", "08": "প্রশ্ন (রসায়ন): সাধারণ লবণের রাসায়নিক নাম কী?\n\nক) সোডিয়াম ক্লোরাইড\nখ) পটাশিয়াম ক্লোরাইড\nগ) ক্যালসিয়াম কার্বনেট\nঘ) সোডিয়াম হাইড্রক্সাইড\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): ক) সোডিয়াম ক্লোরাইড", "10": "Question (English): Choose the synonym of \"Big\".\n\nA) Small\nB) Large\nC) Thin\nD) Short\n\nComment your answer!\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): B) Large", "14": "প্রশ্ন (শহীদ বুদ্ধিজীবী দিবস): শহীদ বুদ্ধিজীবী দিবস পালিত হয় কোন তারিখে?\n\nক) ২১ ফেব্রুয়ারি\nখ) ২৬ মার্চ\nগ) ১৪ ডিসেম্বর\nঘ) ১৬ ডিসেম্বর\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): গ) ১৪ ডিসেম্বর", "16": "প্রশ্ন (মুক্তিযুদ্ধ): মুক্তিযুদ্ধের সময় বাংলাদেশকে কয়টি সেক্টরে ভাগ করা হয়েছিল?\n\nক) ৯টি\nখ) ১০টি\nগ) ১১টি\nঘ) ১২টি\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): গ) ১১টি", "18": "প্রশ্ন (জীববিজ্ঞান): কোষের \"শক্তিঘর\" বলা হয় কোনটিকে?\n\nক) রাইবোসোম\nখ) মাইটোকন্ড্রিয়া\nগ) নিউক্লিয়াস\nঘ) গলগি বস্তু\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): খ) মাইটোকন্ড্রিয়া", "20": "প্রশ্ন (উচ্চতর গণিত): sin 90°-এর মান কত?\n\nক) 0\nখ) 1/2\nগ) 1\nঘ) √3/2\n\nসঠিক উত্তর কমেন্টে লেখো\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): গ) 1", "22": "প্রশ্ন (সাধারণ বিজ্ঞান): প্রাপ্তবয়স্ক মানুষের শরীরে কয়টি হাড় থাকে?\n\nক) ১০৬টি\nখ) ২০৬টি\nগ) ৩০৬টি\nঘ) ৪০৬টি\n\nসঠিক উত্তর কমেন্টে লেখো\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): খ) ২০৬টি"};
   let store=[];PLAN.forEach(d=>{const [head,occ]=d.split('|'),[dd,cats]=head.split(':');
     cats.split(',').forEach((c,i)=>c==='কুইজ'&&store.push({id:'p'+dd+i,date:'2026-12-'+dd,slot:i+1,category:c,occasion:occ||'',format:FMT[c]||'',visual:c==='কুইজ'?(QUIZ[dd]||''):''}))});
-  store=store.map((p,i)=>Object.assign({},base,{audience:''},p,{createdAt:now+i,updatedAt:now+i}));
+  store=store.map((p,i)=>Object.assign({},base,{audience:''},p,{plat:'etp',createdAt:now+i,updatedAt:now+i}));
+  let plats=[{key:'etp',name:'E-Test Paper'}];
   const later=v=>new Promise(r=>setTimeout(()=>r(JSON.parse(JSON.stringify(v))),220));
   return {preview:true,login:pw=>pw==='demo'?later('demo-token'):new Promise((_,j)=>setTimeout(()=>j(new Error('wrong_password')),400)),
-    getData:m=>later({posts:store.filter(p=>p.date.slice(0,7)===m),team,sheetUrl:''}),
-    addPost:x=>{const p=Object.assign({},base,x,{id:'p'+Date.now(),createdAt:Date.now(),updatedAt:Date.now()});store.push(p);return later({id:p.id,updatedAt:p.updatedAt})},
+    addPlatform:n=>{n=String(n||'').trim();if(!n)return Promise.reject(new Error('bad_name'));if(plats.some(p=>p.name.toLowerCase()===n.toLowerCase()))return Promise.reject(new Error('exists'));const k='p'+Date.now();plats.push({key:k,name:n});return later({key:k,name:n,platforms:plats})},
+    getData:m=>later({posts:store.filter(p=>p.plat===CUR_PLAT&&p.date.slice(0,7)===m),team,sheetUrl:'',platforms:plats}),
+    addPost:x=>{const p=Object.assign({},base,x,{plat:CUR_PLAT,id:'p'+Date.now(),createdAt:Date.now(),updatedAt:Date.now()});store.push(p);return later({id:p.id,updatedAt:p.updatedAt})},
     updatePost:(id,patch)=>{const p=store.find(p=>p.id===id);if(!p)return Promise.reject(new Error('not_found'));Object.assign(p,patch,{updatedAt:Date.now()});return later({updatedAt:p.updatedAt})},
     deletePost:id=>{if(!store.some(p=>p.id===id))return Promise.reject(new Error('not_found'));store=store.filter(p=>p.id!==id);return later(true)}};
 })();
@@ -460,14 +478,14 @@ const COMP=[
  [/অভিভাবক/,'Shikho: "প্রিয় অভিভাবক! কিছু কথা আপনার জন্য", 10MS-এর বৃত্তি পোস্ট',['Shikho','10 Minute School']],
  [/দিবস/,'Grameenphone-এর দিবসের পোস্ট',['Grameenphone']],
 ];
-function compRef(cat){const c=String(cat||'').trim();if(!c)return null;const m=COMP.find(x=>x[0].test(c));if(!m)return null;
+function compRef(cat){const c=String(cat||'').trim();if(!c||CUR_PLAT!=='etp')return null;const m=COMP.find(x=>x[0].test(c));if(!m)return null;
   return h('div',{class:'comp'},h('div',{class:'ic'},'💡'),h('div',{class:'cb'},h('div',{class:'cl'},'প্রতিযোগীর রেফারেন্স (আইডিয়া)'),h('div',{class:'ct'},m[1]),
     h('div',{class:'cp'},m[2].map(n=>h('a',{href:PG[n],target:'_blank',rel:'noopener noreferrer'},n+' ↗')))))}
 
 /* ---------- অবস্থা ---------- */
 // রিফ্রেশ করলে আগের বাছাই করা দিন আর স্ক্রলের জায়গা ফিরিয়ে আনি (একই ট্যাবে)
 const VIEW=(()=>{try{const v=JSON.parse(sessionStorage.getItem('cc-view')||'null');return v&&/^\d{4}-\d{2}-\d{2}$/.test(v.sel)?v:null}catch(e){return null}})();
-const S={ym:(VIEW?VIEW.sel:todayStr()).slice(0,7),sel:VIEW?VIEW.sel:todayStr(),posts:[],team:[],sheetUrl:'',me:lsGet('cc-me')||'',loaded:false,stale:false,err:false,
+const S={platforms:[{key:'etp',name:'E-Test Paper'}],addingPlat:false,ym:(VIEW?VIEW.sel:todayStr()).slice(0,7),sel:VIEW?VIEW.sel:todayStr(),posts:[],team:[],sheetUrl:'',me:lsGet('cc-me')||'',loaded:false,stale:false,err:false,
   pending:0,cardsDirty:false,open:new Set(),shut:new Set(),foldSeen:new Set(),confirmDel:null,focusNew:null,lastDay:''};
 let seq=0,toastT=null;
 
@@ -482,7 +500,7 @@ async function load(quiet){
   const my=++seq,ym=S.ym;
   if(!quiet){S.loaded=false;S.posts=[];S.err=false;S.stale=false;render()}
   try{const r=await api.getData(ym);if(my!==seq)return;
-    S.posts=r.posts||[];S.team=r.team||[];S.sheetUrl=r.sheetUrl||'';S.loaded=true;S.err=false;S.stale=false;
+    if(r.platforms&&r.platforms.length)S.platforms=r.platforms;S.posts=r.posts||[];S.team=r.team||[];S.sheetUrl=r.sheetUrl||'';S.loaded=true;S.err=false;S.stale=false;
     if(restoreY!=null){const y=restoreY;restoreY=null;render();requestAnimationFrame(()=>window.scrollTo(0,y));return}}
   catch(e){if(my!==seq)return;if(isAuthErr(e)){showGate(e);return}if(S.loaded)S.stale=true;else S.err=true}
   render()}
@@ -503,11 +521,34 @@ function cardsFocused(){const a=document.activeElement;return !!(a&&$('cards').c
 function niceDate(ds){const [y,m,d]=ds.split('-').map(Number);return bn(d)+' '+MONTHS[m-1]+', '+WD[new Date(y,m-1,d).getDay()]}
 
 /* ---------- আঁকা ---------- */
+/* ---------- প্ল্যাটফর্ম ---------- */
+const PCOL=['#5B5BF0','#10B981','#F59E0B','#EF4444','#06B6D4','#A855F7','#EC4899','#84CC16'];
+function platName(){const p=S.platforms.find(x=>x.key===CUR_PLAT);return p?p.name:'E-Test Paper'}
+function switchPlat(k){if(k===CUR_PLAT)return;CUR_PLAT=k;lsSet('cc-plat',k);S.posts=[];S.sheetUrl='';S.confirmDel=null;window.scrollTo(0,0);load(false)}
+function renderPlats(){
+  if(!S.platforms.some(p=>p.key===CUR_PLAT)&&S.loaded){CUR_PLAT='etp';lsSet('cc-plat','etp')}
+  $('logosub').textContent=platName()+' · Creative';
+  const items=S.platforms.map((p,i)=>h('button',{type:'button',class:p.key===CUR_PLAT?'on':'',onclick:()=>switchPlat(p.key)},
+    h('span',{class:'dot',style:'background:'+PCOL[i%PCOL.length]},p.name.trim().slice(0,1).toUpperCase()),p.name));
+  if(S.addingPlat){
+    const inp=h('input',{type:'text',placeholder:'যেমন Admission Assistant','aria-label':'নতুন প্ল্যাটফর্মের নাম',maxlength:'40'});
+    const err=h('div',{class:'perr',role:'alert'});
+    const ok=h('button',{type:'submit'},'যোগ করুন');
+    const f=h('form',null,inp,h('div',{class:'row'},ok,h('button',{type:'button',class:'ghost',onclick:()=>{S.addingPlat=false;renderPlats()}},'বাতিল')),err);
+    f.addEventListener('submit',async e=>{e.preventDefault();const n=inp.value.trim();if(!n){inp.focus();return}
+      ok.disabled=true;ok.textContent='শিট তৈরি হচ্ছে…';err.textContent='';
+      try{const r=await api.addPlatform(n);S.platforms=r.platforms;S.addingPlat=false;toast('“'+r.name+'” যোগ হয়েছে, নতুন Google Sheet তৈরি হয়েছে');switchPlat(r.key);renderPlats()}
+      catch(x){const m=String(x&&x.message||x);if(isAuthErr(x)){showGate(x);return}
+        err.textContent=m.includes('exists')?'এই নামে প্ল্যাটফর্ম আগেই আছে':m.includes('bad_name')?'নাম লিখুন':'যোগ করা গেল না, আবার চেষ্টা করুন';ok.disabled=false;ok.textContent='যোগ করুন'}});
+    items.push(f);setTimeout(()=>inp.focus(),30);
+  }else items.push(h('button',{type:'button',class:'add',onclick:()=>{S.addingPlat=true;renderPlats()}},'＋ নতুন প্ল্যাটফর্ম'));
+  $('plats').replaceChildren(...items);
+}
 function render(){
   const t=todayStr();
   $('sheetnav').hidden=$('sheetbtn').hidden=!S.sheetUrl;
   if(S.sheetUrl){$('sheetnav').href=S.sheetUrl;$('sheetbtn').href=S.sheetUrl}
-  renderMe();renderHero(t);renderStats(t);renderNotice();renderCal(t);
+  renderPlats();renderMe();renderHero(t);renderStats(t);renderNotice();renderCal(t);
   if(cardsFocused())S.cardsDirty=true;else renderDay();
 }
 
@@ -522,7 +563,7 @@ function renderHero(t){
   const hr=new Date().getHours(),g=hr<5?'শুভ রাত্রি':hr<12?'শুভ সকাল':hr<16?'শুভ দুপুর':hr<18?'শুভ বিকেল':hr<20?'শুভ সন্ধ্যা':'শুভ রাত্রি';
   $('greet').textContent=g+', '+(S.me||'Creative টিম');
   const [y,m,d]=t.split('-').map(Number),wd=new Date(y,m-1,d).getDay();
-  $('hsub').textContent=WD[wd]+', '+bn(d)+' '+MONTHS[m-1]+' '+bn(y)+' · E-Test Paper · Admission Assistant';
+  $('hsub').textContent=WD[wd]+', '+bn(d)+' '+MONTHS[m-1]+' '+bn(y)+' · '+platName();
   const tp=S.ym===t.slice(0,7)?dayPosts(t):[];
   const streak=(()=>{let n=0;const x=new Date();x.setDate(x.getDate()-1);for(let i=0;i<40;i++){const ps=dayPosts(ymd(x));if(ps.length>=PER_DAY&&ps.every(p=>p.status==='up')){n++;x.setDate(x.getDate()-1)}else break}return n})();
   $('hpills').replaceChildren(...[h('span',{class:'pill'},h('i'),'আজ '+bn(tp.length)+'/'+bn(PER_DAY)+' পোস্ট প্ল্যান করা'),
@@ -623,7 +664,7 @@ function emptySlot(ds,n){
   const b=h('button',{class:'addbtn',type:'button',onclick:async()=>{
     b.disabled=true;b.textContent='যোগ হচ্ছে…';
     const pl=planOf(ds,n);
-    const data={date:ds,slot:n,title:'',status:'idea',category:pl?pl.cat:'',format:pl?pl.fmt:'',occasion:pl?pl.occ:'',brand:lsGet('cc-brand')||'etp',platform:lsGet('cc-platform')||'FB + IG',audience:lsGet('cc-aud')||'SSC ও HSC শিক্ষার্থী',assignee:S.me};
+    const data={date:ds,slot:n,title:'',status:'idea',category:pl?pl.cat:'',format:pl?pl.fmt:'',occasion:pl?pl.occ:'',platform:lsGet('cc-platform')||'FB + IG',audience:lsGet('cc-aud')||'SSC ও HSC শিক্ষার্থী',assignee:S.me};
     const r=await write({call:()=>api.addPost(data)});
     if(r&&r.id){S.posts.push(Object.assign({id:r.id,createdAt:Date.now(),updatedAt:r.updatedAt||Date.now(),visual:'',caption:'',contentName:'',notes:'',ref:'',output:'',uploadDate:''},data));S.focusNew=r.id;render()}
     else{b.disabled=false;b.textContent=lbl}}},'');
@@ -695,7 +736,6 @@ function card(p,i){
       h('label',null,'অডিয়েন্স',txt('audience','','যেমন: SSC ও HSC শিক্ষার্থী',false,'অডিয়েন্স')),
       h('label',{class:'w'},'ফিচার / নোট',txt('notes','','টিমের জন্য নোট',true,'ফিচার / নোট')),
       h('label',null,'দিবস',txt('occasion','','যেমন: বিজয় দিবস',false,'দিবস')),
-      h('label',null,'ব্র্যান্ড',sel('brand',BRAND,'','ব্র্যান্ড')),
       p.uploadDate?h('label',{class:'w'},'আপলোডের তারিখ: '+niceDate(p.uploadDate)):null,
       S.confirmDel===p.id
         ?h('div',{class:'confirm'},h('span',null,'এই পোস্ট মুছবেন? Google Sheet থেকেও মুছে যাবে।'),

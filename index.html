@@ -258,6 +258,10 @@ textarea.in{overflow:hidden}
 .confirm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--red-soft);border-radius:10px;padding:8px 10px;font-size:13.5px}
 .confirm button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13px}
 .confirm .yes{color:#fff;background:var(--red);border-color:var(--red)}
+.slot .plan{display:flex;flex-direction:column;align-items:center;gap:4px}
+.slot .pk{font-size:12px;color:var(--muted)}
+.slot .pc{font-size:20px;font-weight:700;color:var(--brand-d);background:var(--brand-soft);border-radius:99px;padding:4px 16px}
+.slot .pf{font-size:12.5px;color:var(--ink2)}
 .slot{min-height:220px;border:1.5px dashed var(--line2);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);background:rgba(255,255,255,.5)}
 .addbtn{display:inline-flex;align-items:center;gap:8px;background:var(--brand);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:600;box-shadow:0 8px 18px rgba(91,91,240,.3)}
 .addbtn:hover{background:var(--brand-d)}
@@ -373,6 +377,11 @@ const BRAND={etp:'E-Test Paper',aa:'Admission Assistant'};
 const STATUS={idea:'আইডিয়া',wip:'কাজ চলছে',done:'ডিজাইন শেষ',up:'আপলোড হয়েছে'};
 const PLATFORMS=['FB + IG','Facebook','Instagram','YouTube','TikTok','LinkedIn'];
 const PER_DAY=3, POLL_MS=30000;
+/* ডিসেম্বর ২০২৬-এর কনটেন্ট প্ল্যান (ডক থেকে): প্রতিদিন পোস্ট ১/২/৩-এর ক্যাটাগরি। খালি ঘরে আর নতুন পোস্টে এটা দেখায়। */
+const PLAN=['02:কুইজ,প্রোমো,রিসোর্স','03:টিপস,প্রোমো,ডেইলি এক্সাম','04:কুইজ,টেস্টিমোনিয়াল,হিউমার','05:টিপস,প্রোমো,নিউজ','06:কুইজ,অভিভাবক,ডেইলি এক্সাম','07:টিপস,প্রোমো,হিউমার','08:কুইজ,প্রোমো,রিসোর্স','09:টিপস,কনটেস্ট,ডেইলি এক্সাম','10:কুইজ,প্রোমো,মোটিভেশন','11:টিপস,টেস্টিমোনিয়াল,হিউমার','12:হিউমার,প্রোমো,রিসোর্স','13:টিপস,প্রোমো,ডেইলি এক্সাম','14:দিবস,কুইজ,প্রোমো|শহীদ বুদ্ধিজীবী দিবস','15:টিপস,প্রোমো,হিউমার','16:দিবস,কুইজ,মোটিভেশন|বিজয় দিবস','17:টিপস,প্রোমো,ডেইলি এক্সাম','18:কুইজ,টেস্টিমোনিয়াল,হিউমার','19:টিপস,প্রোমো,নিউজ','20:কুইজ,অভিভাবক,রিসোর্স','21:টিপস,প্রোমো,টিজার','22:কুইজ,প্রোমো,টিজার','23:টিপস,টিজার,ডেইলি এক্সাম','24:অফার,প্রোমো,হিউমার','25:টিপস,টেস্টিমোনিয়াল,মোটিভেশন','26:প্রোমো,অফার,রিসোর্স','27:টিপস,প্রোমো,ডেইলি এক্সাম','28:রিসোর্স,প্রোমো,হিউমার','29:টিপস,অফার,মোটিভেশন','30:কনটেস্ট,প্রোমো,ডেইলি এক্সাম','31:মোটিভেশন,অফার,টেস্টিমোনিয়াল'];
+const FMT={"প্রোমো": "রিল · স্ক্রিন-রেকর্ড", "টিপস": "রিল · টকিং-হেড", "কুইজ": "স্কয়ার ইমেজ", "হিউমার": "রিল · স্কিট", "ডেইলি এক্সাম": "ইমেজ · টেমপ্লেট কার্ড", "রিসোর্স": "ইমেজ কার্ড", "টেস্টিমোনিয়াল": "ভিডিও", "মোটিভেশন": "রিল · গল্প", "অফার": "ইমেজ · ব্যানার", "টিজার": "ছোট ভিডিও", "কনটেস্ট": "ইমেজ কার্ড", "নিউজ": "ইমেজ · তথ্য কার্ড", "অভিভাবক": "ইমেজ কার্ড", "দিবস": "ইমেজ · পোস্টার"};
+const PLAN_MAP=(()=>{const m={};PLAN.forEach(d=>{const [head,occ]=d.split('|'),[dd,cats]=head.split(':');m['2026-12-'+dd]={cats:cats.split(','),occ:occ||''}});return m})();
+function planOf(ds,n){const d=PLAN_MAP[ds];if(!d||!d.cats[n-1])return null;const c=d.cats[n-1];return {cat:c,fmt:FMT[c]||'',occ:d.occ}}
 const API_URL='https://script.google.com/macros/s/AKfycby8OmaUPZgUQ38bjKdIfUnlXgURSqAxCOEpcuyPDwWGR7okgJ9fMm5uSXWkPa6IE3XRZw/exec';
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const p2=n=>String(n).padStart(2,'0');
@@ -411,11 +420,9 @@ const api=(function(){
   const team=['রাফি','নুসরাত','সাকিব'];
   const base={occasion:'',slot:1,category:'',title:'',visual:'',caption:'',contentName:'',notes:'',audience:'SSC ও HSC শিক্ষার্থী',status:'idea',ref:'',output:'',assignee:'',brand:'etp',platform:'FB + IG',format:'',uploadDate:''};
   // ডিসেম্বর ২০২৬-এর প্ল্যান: দিনে ৩টা পোস্ট, শুধু ক্যাটাগরি
-  const PLAN=['02:কুইজ,প্রোমো,রিসোর্স','03:টিপস,প্রোমো,ডেইলি এক্সাম','04:কুইজ,টেস্টিমোনিয়াল,হিউমার','05:টিপস,প্রোমো,নিউজ','06:কুইজ,অভিভাবক,ডেইলি এক্সাম','07:টিপস,প্রোমো,হিউমার','08:কুইজ,প্রোমো,রিসোর্স','09:টিপস,কনটেস্ট,ডেইলি এক্সাম','10:কুইজ,প্রোমো,মোটিভেশন','11:টিপস,টেস্টিমোনিয়াল,হিউমার','12:হিউমার,প্রোমো,রিসোর্স','13:টিপস,প্রোমো,ডেইলি এক্সাম','14:দিবস,কুইজ,প্রোমো|শহীদ বুদ্ধিজীবী দিবস','15:টিপস,প্রোমো,হিউমার','16:দিবস,কুইজ,মোটিভেশন|বিজয় দিবস','17:টিপস,প্রোমো,ডেইলি এক্সাম','18:কুইজ,টেস্টিমোনিয়াল,হিউমার','19:টিপস,প্রোমো,নিউজ','20:কুইজ,অভিভাবক,রিসোর্স','21:টিপস,প্রোমো,টিজার','22:কুইজ,প্রোমো,টিজার','23:টিপস,টিজার,ডেইলি এক্সাম','24:অফার,প্রোমো,হিউমার','25:টিপস,টেস্টিমোনিয়াল,মোটিভেশন','26:প্রোমো,অফার,রিসোর্স','27:টিপস,প্রোমো,ডেইলি এক্সাম','28:রিসোর্স,প্রোমো,হিউমার','29:টিপস,অফার,মোটিভেশন','30:কনটেস্ট,প্রোমো,ডেইলি এক্সাম','31:মোটিভেশন,অফার,টেস্টিমোনিয়াল'];
   const QUIZ={"02": "প্রশ্ন (SSC গণিত): 2x = 10 হলে x-এর মান কত?\n\nক) 2\nখ) 5\nগ) 8\nঘ) 20\n\nসঠিক উত্তর কমেন্টে লেখো\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): খ) 5", "04": "প্রশ্ন (বাংলা ব্যাকরণ): \"সূর্য\" শব্দের সমার্থক শব্দ কোনটি?\n\nক) চন্দ্র\nখ) রবি\nগ) শশী\nঘ) তারা\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): খ) রবি", "06": "প্রশ্ন (পদার্থবিজ্ঞান): বলের SI একক কোনটি?\n\nক) জুল\nখ) ওয়াট\nগ) নিউটন\nঘ) প্যাসকেল\n\nসঠিক উত্তর কমেন্টে লেখো\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): গ) নিউটন", "08": "প্রশ্ন (রসায়ন): সাধারণ লবণের রাসায়নিক নাম কী?\n\nক) সোডিয়াম ক্লোরাইড\nখ) পটাশিয়াম ক্লোরাইড\nগ) ক্যালসিয়াম কার্বনেট\nঘ) সোডিয়াম হাইড্রক্সাইড\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): ক) সোডিয়াম ক্লোরাইড", "10": "Question (English): Choose the synonym of \"Big\".\n\nA) Small\nB) Large\nC) Thin\nD) Short\n\nComment your answer!\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): B) Large", "14": "প্রশ্ন (শহীদ বুদ্ধিজীবী দিবস): শহীদ বুদ্ধিজীবী দিবস পালিত হয় কোন তারিখে?\n\nক) ২১ ফেব্রুয়ারি\nখ) ২৬ মার্চ\nগ) ১৪ ডিসেম্বর\nঘ) ১৬ ডিসেম্বর\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): গ) ১৪ ডিসেম্বর", "16": "প্রশ্ন (মুক্তিযুদ্ধ): মুক্তিযুদ্ধের সময় বাংলাদেশকে কয়টি সেক্টরে ভাগ করা হয়েছিল?\n\nক) ৯টি\nখ) ১০টি\nগ) ১১টি\nঘ) ১২টি\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): গ) ১১টি", "18": "প্রশ্ন (জীববিজ্ঞান): কোষের \"শক্তিঘর\" বলা হয় কোনটিকে?\n\nক) রাইবোসোম\nখ) মাইটোকন্ড্রিয়া\nগ) নিউক্লিয়াস\nঘ) গলগি বস্তু\n\nরিঅ্যাকশন দিয়ে উত্তর দাও: 👍 ক · ❤️ খ · 😮 গ · 😆 ঘ\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): খ) মাইটোকন্ড্রিয়া", "20": "প্রশ্ন (উচ্চতর গণিত): sin 90°-এর মান কত?\n\nক) 0\nখ) 1/2\nগ) 1\nঘ) √3/2\n\nসঠিক উত্তর কমেন্টে লেখো\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): গ) 1", "22": "প্রশ্ন (সাধারণ বিজ্ঞান): প্রাপ্তবয়স্ক মানুষের শরীরে কয়টি হাড় থাকে?\n\nক) ১০৬টি\nখ) ২০৬টি\nগ) ৩০৬টি\nঘ) ৪০৬টি\n\nসঠিক উত্তর কমেন্টে লেখো\n\n✅ সঠিক উত্তর (ছবিতে দেবেন না): খ) ২০৬টি"};
-  const FMT={"প্রোমো": "রিল · স্ক্রিন-রেকর্ড", "টিপস": "রিল · টকিং-হেড", "কুইজ": "স্কয়ার ইমেজ", "হিউমার": "রিল · স্কিট", "ডেইলি এক্সাম": "ইমেজ · টেমপ্লেট কার্ড", "রিসোর্স": "ইমেজ কার্ড", "টেস্টিমোনিয়াল": "ভিডিও", "মোটিভেশন": "রিল · গল্প", "অফার": "ইমেজ · ব্যানার", "টিজার": "ছোট ভিডিও", "কনটেস্ট": "ইমেজ কার্ড", "নিউজ": "ইমেজ · তথ্য কার্ড", "অভিভাবক": "ইমেজ কার্ড", "দিবস": "ইমেজ · পোস্টার"};
   let store=[];PLAN.forEach(d=>{const [head,occ]=d.split('|'),[dd,cats]=head.split(':');
-    cats.split(',').forEach((c,i)=>store.push({id:'p'+dd+i,date:'2026-12-'+dd,slot:i+1,category:c,occasion:occ||'',format:FMT[c]||'',visual:c==='কুইজ'?(QUIZ[dd]||''):''}))});
+    cats.split(',').forEach((c,i)=>c==='কুইজ'&&store.push({id:'p'+dd+i,date:'2026-12-'+dd,slot:i+1,category:c,occasion:occ||'',format:FMT[c]||'',visual:c==='কুইজ'?(QUIZ[dd]||''):''}))});
   store=store.map((p,i)=>Object.assign({},base,{audience:''},p,{createdAt:now+i,updatedAt:now+i}));
   const later=v=>new Promise(r=>setTimeout(()=>r(JSON.parse(JSON.stringify(v))),220));
   return {preview:true,login:pw=>pw==='demo'?later('demo-token'):new Promise((_,j)=>setTimeout(()=>j(new Error('wrong_password')),400)),
@@ -515,7 +522,7 @@ function renderHero(t){
   const all=S.posts,goal=new Date(y,m,0).getDate()*PER_DAY;
   const tint={idea:'rgba(255,255,255,.12)',wip:'rgba(245,158,11,.25)',done:'rgba(91,91,240,.4)',up:'rgba(16,185,129,.3)'};
   const slotRows=[1,2,3].map(n=>{const p=tp.find(x=>x.slot===n);
-    return h('div',{class:'sl'},h('b',null,n),h('span',null,p?(p.title||'(টাইটেল নেই)'):'— খালি —'),p?h('em',{style:'background:'+tint[p.status]},STATUS[p.status]):null)});
+    return h('div',{class:'sl'},h('b',null,n),h('span',null,(()=>{const pl=planOf(t,n),c=p&&p.category||pl&&pl.cat;return (c?c+' · ':'')+(p?(p.title||'টাইটেল নেই'):'খালি')})()),p?h('em',{style:'background:'+tint[p.status]},STATUS[p.status]):null)});
   $('todaybox').replaceChildren(
     h('div',{class:'row'},h('span',{class:'k'},'TODAY'),h('span',{class:'k'},'দিনে '+bn(PER_DAY)+'টি পোস্ট')),
     h('div',{class:'grid3'},
@@ -586,11 +593,14 @@ function renderDay(){
 function emptySlot(ds,n){
   const b=h('button',{class:'addbtn',type:'button',onclick:async()=>{
     b.disabled=true;b.textContent='যোগ হচ্ছে…';
-    const data={date:ds,slot:n,title:'',status:'idea',brand:lsGet('cc-brand')||'etp',platform:lsGet('cc-platform')||'FB + IG',audience:lsGet('cc-aud')||'SSC ও HSC শিক্ষার্থী',assignee:S.me};
+    const pl=planOf(ds,n);
+    const data={date:ds,slot:n,title:'',status:'idea',category:pl?pl.cat:'',format:pl?pl.fmt:'',occasion:pl?pl.occ:'',brand:lsGet('cc-brand')||'etp',platform:lsGet('cc-platform')||'FB + IG',audience:lsGet('cc-aud')||'SSC ও HSC শিক্ষার্থী',assignee:S.me};
     const r=await write({call:()=>api.addPost(data)});
-    if(r&&r.id){S.posts.push(Object.assign({id:r.id,createdAt:Date.now(),updatedAt:r.updatedAt||Date.now(),occasion:'',category:'',visual:'',caption:'',contentName:'',notes:'',ref:'',output:'',format:'',uploadDate:''},data));S.focusNew=r.id;render()}
-    else{b.disabled=false;b.textContent='＋ পোস্ট '+bn(n)+' যোগ করুন'}}},'＋ পোস্ট '+bn(n)+' যোগ করুন');
-  return h('div',{class:'slot','data-slot':n},h('div',{style:'font-family:var(--num);font-size:12px;letter-spacing:.12em'},'POST '+n+' · খালি'),b)}
+    if(r&&r.id){S.posts.push(Object.assign({id:r.id,createdAt:Date.now(),updatedAt:r.updatedAt||Date.now(),visual:'',caption:'',contentName:'',notes:'',ref:'',output:'',uploadDate:''},data));S.focusNew=r.id;render()}
+    else{b.disabled=false;b.textContent=lbl}}},'');
+  const pl=planOf(ds,n),lbl='＋ '+(pl?pl.cat+' পোস্ট':'পোস্ট '+bn(n))+' যোগ করুন';b.textContent=lbl;
+  return h('div',{class:'slot'+(pl?' planned':''),'data-slot':n},h('div',{style:'font-family:var(--num);font-size:12px;letter-spacing:.12em'},'POST '+n+' · খালি'),
+    pl?h('div',{class:'plan'},h('span',{class:'pk'},'আজকের পরিকল্পনা'),h('span',{class:'pc'},pl.cat),pl.fmt?h('span',{class:'pf'},pl.fmt):null):null,b)}
 
 /* একটা পোস্ট কার্ড: প্রতিটা ঘর সরাসরি এডিট করা যায়, বদলালে শুধু সেই ঘর শিটে যায় */
 function card(p,i){
@@ -628,7 +638,7 @@ function card(p,i){
   status.addEventListener('change',()=>{const v=status.value;save({status:v,uploadDate:v==='up'?(p.uploadDate||todayStr()):''})});
   const open=S.open.has(p.id);
   ['img','fb'].forEach(k=>{const id=p.id+':'+k;if(!S.foldSeen.has(id)){S.foldSeen.add(id);if(lsGet('cc-fold-'+k)==='0')S.shut.add(id)}});
-  const cat=txt('category','cat','ক্যাটাগরি',false,'ক্যাটাগরি');cat.setAttribute('list','cats');
+  const plc=planOf(p.date,p.slot);const cat=txt('category','cat',plc?'পরিকল্পনা: '+plc.cat:'ক্যাটাগরি',false,'ক্যাটাগরি');cat.setAttribute('list','cats');
   return h('article',{class:'card','data-id':p.id},
     h('div',{class:'ctop'},
       h('div',{class:'pno'},h('div',{class:'n'},p.slot||i+1),h('div',null,h('div',{class:'t'},'POST '+(p.slot||i+1)),h('div',{class:'d'},WD_EN[wd]+', '+MONTHS_EN[m-1].slice(0,3)+' '+d))),

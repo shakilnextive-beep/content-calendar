@@ -635,8 +635,11 @@ function emptySlot(ds,n){
 function card(p,i){
   const [y,m,d]=p.date.split('-').map(Number),wd=new Date(y,m-1,d).getDay(),t=todayStr();
   const ind=h('span',{class:'save'},'');
+  // লেখার মাঝে ৩০ সেকেন্ডের রিফ্রেশ এলে S.posts-এ নতুন কপি আসে; তাই এই কার্ডের পুরোনো কপি আর নতুন কপি দুটোতেই বদল বসাই,
+  // নইলে কার্ড আবার আঁকার সময় সদ্য লেখা লেখা হারিয়ে যেত (শিটে ঠিকই সেভ থাকত)
+  const targets=()=>{const c=S.posts.find(x=>x.id===p.id);return c&&c!==p?[p,c]:[p]};
   const save=(patch,redraw)=>{const prev={};for(const k in patch)prev[k]=p[k];
-    return write({ind,redraw,apply:()=>Object.assign(p,patch),revert:()=>Object.assign(p,prev),call:()=>api.updatePost(p.id,patch)})};
+    return write({ind,redraw,apply:()=>targets().forEach(o=>Object.assign(o,patch)),revert:()=>targets().forEach(o=>Object.assign(o,prev)),call:()=>api.updatePost(p.id,patch)})};
   const txt=(k,cls,ph,multi,label,type)=>{
     const el=h(multi?'textarea':'input',{class:'in '+(cls||''),placeholder:ph,value:p[k]||'','aria-label':label||ph,rows:multi?1:null,spellcheck:'false',type:multi?null:(type||'text')});
     el.addEventListener('change',()=>{const v=el.value.trim();if(v===(p[k]||''))return;if(k==='audience')lsSet('cc-aud',v);save({[k]:v},k==='ref'||k==='output'?undefined:false)});

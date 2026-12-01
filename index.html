@@ -459,7 +459,9 @@ function compRef(cat){const c=String(cat||'').trim();if(!c)return null;const m=C
     h('div',{class:'cp'},m[2].map(n=>h('a',{href:PG[n],target:'_blank',rel:'noopener noreferrer'},n+' ↗')))))}
 
 /* ---------- অবস্থা ---------- */
-const S={ym:todayStr().slice(0,7),sel:todayStr(),posts:[],team:[],sheetUrl:'',me:lsGet('cc-me')||'',loaded:false,stale:false,err:false,
+// রিফ্রেশ করলে আগের বাছাই করা দিন আর স্ক্রলের জায়গা ফিরিয়ে আনি (একই ট্যাবে)
+const VIEW=(()=>{try{const v=JSON.parse(sessionStorage.getItem('cc-view')||'null');return v&&/^\d{4}-\d{2}-\d{2}$/.test(v.sel)?v:null}catch(e){return null}})();
+const S={ym:(VIEW?VIEW.sel:todayStr()).slice(0,7),sel:VIEW?VIEW.sel:todayStr(),posts:[],team:[],sheetUrl:'',me:lsGet('cc-me')||'',loaded:false,stale:false,err:false,
   pending:0,cardsDirty:false,open:new Set(),shut:new Set(),foldSeen:new Set(),confirmDel:null,focusNew:null,lastDay:''};
 let seq=0,toastT=null;
 
@@ -474,7 +476,8 @@ async function load(quiet){
   const my=++seq,ym=S.ym;
   if(!quiet){S.loaded=false;S.posts=[];S.err=false;S.stale=false;render()}
   try{const r=await api.getData(ym);if(my!==seq)return;
-    S.posts=r.posts||[];S.team=r.team||[];S.sheetUrl=r.sheetUrl||'';S.loaded=true;S.err=false;S.stale=false}
+    S.posts=r.posts||[];S.team=r.team||[];S.sheetUrl=r.sheetUrl||'';S.loaded=true;S.err=false;S.stale=false;
+    if(restoreY!=null){const y=restoreY;restoreY=null;render();requestAnimationFrame(()=>window.scrollTo(0,y));return}}
   catch(e){if(my!==seq)return;if(isAuthErr(e)){showGate(e);return}if(S.loaded)S.stale=true;else S.err=true}
   render()}
 
@@ -703,6 +706,9 @@ function copyCap(p){
   try{navigator.clipboard.writeText(text).then(()=>toast('ক্যাপশন কপি হয়েছে'),fb)}catch(e){fb()}}
 
 /* ---------- কন্ট্রোল ---------- */
+let restoreY=VIEW?VIEW.y:null;
+function saveView(){try{sessionStorage.setItem('cc-view',JSON.stringify({sel:S.sel,y:Math.round(window.scrollY)}))}catch(e){}}
+addEventListener('pagehide',saveView);addEventListener('beforeunload',saveView);
 function select(ds){S.sel=ds;S.confirmDel=null;render();renderDay()}
 function goDay(ds,scroll=true){
   const go=()=>{select(ds);if(scroll)$('day').scrollIntoView({behavior:'smooth',block:'start'})};

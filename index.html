@@ -189,6 +189,7 @@ button{cursor:pointer}
 #xcopy{border:none;padding:0;border-radius:16px;width:min(620px,94vw);max-height:88vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}#xcopy::backdrop{background:rgba(8,12,24,.5)}#xcopy[open]{display:flex;flex-direction:column}
 .xnote{background:#FFF7E0;border:1px solid #F2D27A;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5}
 .xrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13.5px;color:var(--ink2)}.xrow input{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+.xdate{display:flex;flex-direction:column;gap:6px;background:#F7F8FC;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.xopt{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;flex-wrap:wrap}.xopt input[type=date]{border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit}.xopt input[type=date]:disabled{opacity:.45}
 .xlab{font-size:12.5px;font-weight:600;color:var(--ink2)}.xold{white-space:pre-wrap;font-size:13px;color:var(--ink2);background:#F4F6FA;border-radius:8px;padding:8px 10px;max-height:140px;overflow:auto}
 #xvis{width:100%;min-height:150px;border:2px solid #F2B33D;border-radius:10px;padding:10px;font:inherit;font-size:14px;line-height:1.5;resize:vertical}#xvis.ok{border-color:#10B981}
 .xact{display:flex;gap:10px;align-items:center;justify-content:flex-end}.xgo{background:#5B5BF0;color:#fff;border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}.xgo:disabled{background:#C9CCE0;cursor:not-allowed}
@@ -759,13 +760,19 @@ function xDate(p){if(/দিবস/.test(p.category||''))return p.date;const [y,
 function openCopy(p,code){
   const t=xTarget();if(!t)return;const sn=xShort(t),isDay=/দিবস/.test(p.category||''),old=p.visual||'';
   $('xtitle').textContent=code+' → '+t.name+'-এ কপি';
-  const dt=h('input',{type:'date',value:xDate(p),'aria-label':'নতুন তারিখ'});
+  const auto=xDate(p),dt=h('input',{type:'date',value:auto,'aria-label':'নতুন তারিখ',disabled:true});
+  const mode=lsGet('cc-xmode')==='me'?'me':'auto';
+  const rAuto=h('input',{type:'radio',name:'xmode',value:'auto'}),rMe=h('input',{type:'radio',name:'xmode',value:'me'});
+  const dnote=h('span',{class:'hmuted',style:'font-size:12.5px'},'');
+  const setMode=m=>{rAuto.checked=m==='auto';rMe.checked=m==='me';dt.disabled=m==='auto';if(m==='auto')dt.value=auto;
+    dnote.textContent=m==='auto'?(isDay?'দিবসের পোস্ট, তাই একই দিনে: ':'মূল তারিখের '+bn(XCOPY_GAP)+' দিন পরে: ')+niceDate(auto):'ক্যালেন্ডার থেকে তারিখ বাছুন';lsSet('cc-xmode',m);if(m==='me')dt.focus()};
+  rAuto.addEventListener('change',()=>setMode('auto'));rMe.addEventListener('change',()=>setMode('me'));
   const vis=h('textarea',{id:'xvis',placeholder:sn+'-এর জন্য ছবিতে কী থাকবে লিখুন…','aria-label':'নতুন ছবির কনটেন্ট'});vis.value=old;
   const go=h('button',{type:'button',class:'xgo',disabled:true},sn+'-তে কপি করুন');
   const hint=h('span',{class:'hmuted',style:'font-size:12.5px'},'ছবির কনটেন্ট বদলালে বাটন চালু হবে');
   const chk=()=>{const ch=vis.value.trim()!==''&&vis.value.trim()!==old.trim();go.disabled=!ch;vis.className=ch?'ok':'';hint.textContent=ch?'✓ ঠিক আছে, এবার কপি করুন':'ছবির কনটেন্ট বদলালে বাটন চালু হবে'};
   vis.addEventListener('input',chk);
-  go.addEventListener('click',async()=>{const ds=dt.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)){toast('তারিখ ঠিক নেই');return}
+  go.addEventListener('click',async()=>{const ds=rAuto.checked?auto:dt.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)){toast('আগে তারিখ বাছুন');dt.focus();return}
     go.disabled=true;go.textContent='কপি হচ্ছে…';
     try{const r=await api.getDataFor(ds.slice(0,7),t.key),used=new Set((r.posts||[]).filter(x=>x.date===ds).map(x=>+x.slot||0));
       let slot=1;while(used.has(slot))slot++;
@@ -778,11 +785,13 @@ function openCopy(p,code){
     catch(e){if(isAuthErr(e)){$('xcopy').close();showGate(e);return}go.disabled=false;go.textContent=sn+'-তে কপি করুন';toast(errText(e))}});
   $('xbody').replaceChildren(
     h('div',{class:'xnote'},'টাইটেল, ক্যাপশন, ক্যাটাগরি, ফরম্যাট, টাইপ আর রেফারেন্স লিংক একই থাকবে। ',h('b',null,'শুধু ছবির কনটেন্ট '+sn+'-এর মতো করে বদলে দিন।')),
-    h('div',{class:'xrow'},h('span',{class:'xlab'},'কোন দিনে বসবে:'),dt,h('span',null,isDay?'দিবসের পোস্ট, তাই একই দিনে':'মূল তারিখের '+bn(XCOPY_GAP)+' দিন পরে')),
+    h('div',{class:'xdate'},h('div',{class:'xlab'},'কোন দিনে বসবে?'),
+      h('label',{class:'xopt'},rAuto,h('span',null,h('b',null,'নিজে থেকে বসাও'),' — '+(isDay?'দিবসের পোস্ট একই দিনে':bn(XCOPY_GAP)+' দিন পরে'))),
+      h('label',{class:'xopt'},rMe,h('span',null,h('b',null,'আমি তারিখ বাছবো')),dt),dnote),
     old?h('div',null,h('div',{class:'xlab'},'আগের ছবির কনটেন্ট ('+code+')'),h('div',{class:'xold'},old)):null,
     h('div',null,h('div',{class:'xlab',style:'margin-bottom:4px'},'নতুন ছবির কনটেন্ট ('+t.name+')'),vis),
     h('div',{class:'xact'},hint,go));
-  $('xcopy').showModal();vis.focus();chk()}
+  setMode(mode);$('xcopy').showModal();vis.focus();chk()}
 
 async function openHistory(p,code){
   $('htitle').textContent='ইতিহাস · '+code;$('hbody').replaceChildren(h('p',{class:'hmuted'},'লোড হচ্ছে…'));$('hist').showModal();

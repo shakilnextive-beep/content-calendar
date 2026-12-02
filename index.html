@@ -186,6 +186,13 @@ button{cursor:pointer}
 .xbtn{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
 .xbtn:hover{border-color:var(--red);color:var(--red-ink)}
 #hist{border:none;padding:0;border-radius:16px;width:min(620px,94vw);max-height:80vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#xcopy{border:none;padding:0;border-radius:16px;width:min(620px,94vw);max-height:88vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}#xcopy::backdrop{background:rgba(8,12,24,.5)}#xcopy[open]{display:flex;flex-direction:column}
+.xnote{background:#FFF7E0;border:1px solid #F2D27A;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5}
+.xrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13.5px;color:var(--ink2)}.xrow input{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+.xlab{font-size:12.5px;font-weight:600;color:var(--ink2)}.xold{white-space:pre-wrap;font-size:13px;color:var(--ink2);background:#F4F6FA;border-radius:8px;padding:8px 10px;max-height:140px;overflow:auto}
+#xvis{width:100%;min-height:150px;border:2px solid #F2B33D;border-radius:10px;padding:10px;font:inherit;font-size:14px;line-height:1.5;resize:vertical}#xvis.ok{border-color:#10B981}
+.xact{display:flex;gap:10px;align-items:center;justify-content:flex-end}.xgo{background:#5B5BF0;color:#fff;border:none;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}.xgo:disabled{background:#C9CCE0;cursor:not-allowed}
+.ibtn.xc{width:auto;padding:0 8px;font-size:12px;filter:none;opacity:1;color:#5B5BF0;font-weight:600;white-space:nowrap}
 #hist::backdrop{background:rgba(8,12,24,.5)}
 #hist[open]{display:flex;flex-direction:column}
 .hbody{overflow:auto;padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px}
@@ -408,6 +415,7 @@ select.cat:focus{outline:2px solid var(--brand);outline-offset:1px}
 </div>
 <datalist id="cats"><option value="প্রোমো"><option value="টিপস"><option value="কুইজ"><option value="হিউমার"><option value="ডেইলি এক্সাম"><option value="রিসোর্স"><option value="টেস্টিমোনিয়াল"><option value="মোটিভেশন"><option value="অফার"><option value="টিজার"><option value="কনটেস্ট"><option value="নিউজ"><option value="অভিভাবক"><option value="দিবস"></datalist>
 <dialog id="viewer" aria-labelledby="vtitle"><div class="vh"><b id="vtitle">প্রিভিউ</b><a id="vopen" target="_blank" rel="noopener noreferrer">নতুন ট্যাবে খুলুন ↗</a><button type="button" id="vclose">বন্ধ করুন</button></div><div class="vb" id="vbody"></div></dialog>
+<dialog id="xcopy" aria-labelledby="xtitle"><div class="vh"><b id="xtitle">কপি</b><button type="button" id="xclose">বন্ধ করুন</button></div><div class="hbody" id="xbody"></div></dialog>
 <dialog id="hist" aria-labelledby="htitle"><div class="vh"><b id="htitle">ইতিহাস</b><button type="button" id="hclose">বন্ধ করুন</button></div><div class="hbody" id="hbody"></div></dialog>
 <div id="toast" hidden role="status"></div>
 <div id="gate" hidden><form class="gbox" id="gform" autocomplete="on">
@@ -489,14 +497,14 @@ const api=(function(){
   if(window.google&&google.script&&google.script.run){
     const call=name=>(...args)=>new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[name](...args));
     const tk=()=>lsGet('cc-token')||'';
-    return {preview:false,login:call('login'),addPlatform:n=>call('addPlatform')(n,tk()),getData:m=>call('getData')(m,tk(),CUR_PLAT),addPost:d=>call('addPost')(d,tk(),CUR_PLAT,S.me),updatePost:(i,x)=>call('updatePost')(i,x,tk(),CUR_PLAT,S.me),deletePost:i=>call('deletePost')(i,tk(),CUR_PLAT,S.me),getHistory:i=>call('getHistory')(i,tk(),CUR_PLAT)};
+    return {preview:false,login:call('login'),addPlatform:n=>call('addPlatform')(n,tk()),getData:m=>call('getData')(m,tk(),CUR_PLAT),addPost:d=>call('addPost')(d,tk(),CUR_PLAT,S.me),updatePost:(i,x)=>call('updatePost')(i,x,tk(),CUR_PLAT,S.me),deletePost:i=>call('deletePost')(i,tk(),CUR_PLAT,S.me),getHistory:i=>call('getHistory')(i,tk(),CUR_PLAT),getDataFor:(m,pl)=>call('getData')(m,tk(),pl),addPostTo:(d,pl)=>call('addPost')(d,tk(),pl,S.me)};
   }
   // Google-এর বাইরে (GitHub Pages) থেকে খুললে Apps Script-এর এই ঠিকানায় ডেটা পড়ে-লেখে
   if(/\.github\.io$/.test(location.hostname)||/[?&]api=live/.test(location.search)){
     const tk=()=>lsGet('cc-token')||'';
     const call=(fn,...args)=>fetch(API_URL,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})
       .then(r=>{if(!r.ok)throw new Error('network');return r.json()}).then(j=>{if(!j.ok)throw new Error(j.error||'error');return j.data});
-    return {preview:false,login:pw=>call('login',pw),addPlatform:n=>call('addPlatform',n,tk()),getData:m=>call('getData',m,tk(),CUR_PLAT),addPost:d=>call('addPost',d,tk(),CUR_PLAT,S.me),updatePost:(i,x)=>call('updatePost',i,x,tk(),CUR_PLAT,S.me),deletePost:i=>call('deletePost',i,tk(),CUR_PLAT,S.me),getHistory:i=>call('getHistory',i,tk(),CUR_PLAT)};
+    return {preview:false,login:pw=>call('login',pw),addPlatform:n=>call('addPlatform',n,tk()),getData:m=>call('getData',m,tk(),CUR_PLAT),addPost:d=>call('addPost',d,tk(),CUR_PLAT,S.me),updatePost:(i,x)=>call('updatePost',i,x,tk(),CUR_PLAT,S.me),deletePost:i=>call('deletePost',i,tk(),CUR_PLAT,S.me),getHistory:i=>call('getHistory',i,tk(),CUR_PLAT),getDataFor:(m,pl)=>call('getData',m,tk(),pl),addPostTo:(d,pl)=>call('addPost',d,tk(),pl,S.me)};
   }
   const t=new Date(),off=n=>{const x=new Date(t);x.setDate(x.getDate()+n);return ymd(x)},now=Date.now();
   const team=['রাফি','নুসরাত','সাকিব'];
@@ -513,6 +521,8 @@ const api=(function(){
     getData:m=>later({posts:store.filter(p=>p.plat===CUR_PLAT&&p.date.slice(0,7)===m),team,sheetUrl:'',platforms:plats}),
     addPost:x=>{const p=Object.assign({},base,x,{plat:CUR_PLAT,id:'p'+Date.now(),createdAt:Date.now(),updatedAt:Date.now()});store.push(p);return later({id:p.id,updatedAt:p.updatedAt})},
     getHistory:id=>later(hist.filter(x=>x.id===id).slice().reverse()),
+    getDataFor:(m,pl)=>later({posts:store.filter(p=>p.plat===pl&&p.date.slice(0,7)===m),platforms:plats}),
+    addPostTo:(x,pl)=>{const p=Object.assign({},base,x,{plat:pl,id:'p'+Date.now(),createdAt:Date.now(),updatedAt:Date.now()});store.push(p);return later({id:p.id,updatedAt:p.updatedAt})},
     updatePost:(id,patch)=>{const p=store.find(p=>p.id===id);if(!p)return Promise.reject(new Error('not_found'));for(const k in patch)if(String(p[k]??'')!==String(patch[k]??''))logH(id,'বদল',k,p[k],patch[k]);Object.assign(p,patch,{updatedAt:Date.now()});return later({updatedAt:p.updatedAt})},
     deletePost:id=>{if(!store.some(p=>p.id===id))return Promise.reject(new Error('not_found'));store=store.filter(p=>p.id!==id);return later(true)}};
 })();
@@ -741,6 +751,39 @@ function copyText(t,msg){const fb=()=>{const ta=h('textarea',{style:'position:fi
   try{navigator.clipboard.writeText(t).then(()=>toast(msg),fb)}catch(e){fb()}}
 
 /* ইতিহাস: কোন ঘরে কখন কে কী বদলেছে */
+/* ---------- ETP ⇄ AA কপি: ছবির কনটেন্ট বদলে অন্য প্ল্যাটফর্মে ৫ দিন পরে বসে (দিবসের পোস্ট একই দিনে) ---------- */
+const XCOPY_GAP=5;
+function xTarget(){const k=prof();if(k==='etp')return S.platforms.find(x=>/admission/i.test(x.name))||null;if(k==='aa')return S.platforms.find(x=>x.key==='etp')||null;return null}
+function xShort(t){return t.key==='etp'?'ETP':t.name.trim().split(/\s+/).map(w=>w[0]||'').join('').toUpperCase()}
+function xDate(p){if(/দিবস/.test(p.category||''))return p.date;const [y,m,d]=p.date.split('-').map(Number);return ymd(new Date(y,m-1,d+XCOPY_GAP))}
+function openCopy(p,code){
+  const t=xTarget();if(!t)return;const sn=xShort(t),isDay=/দিবস/.test(p.category||''),old=p.visual||'';
+  $('xtitle').textContent=code+' → '+t.name+'-এ কপি';
+  const dt=h('input',{type:'date',value:xDate(p),'aria-label':'নতুন তারিখ'});
+  const vis=h('textarea',{id:'xvis',placeholder:sn+'-এর জন্য ছবিতে কী থাকবে লিখুন…','aria-label':'নতুন ছবির কনটেন্ট'});vis.value=old;
+  const go=h('button',{type:'button',class:'xgo',disabled:true},sn+'-তে কপি করুন');
+  const hint=h('span',{class:'hmuted',style:'font-size:12.5px'},'ছবির কনটেন্ট বদলালে বাটন চালু হবে');
+  const chk=()=>{const ch=vis.value.trim()!==''&&vis.value.trim()!==old.trim();go.disabled=!ch;vis.className=ch?'ok':'';hint.textContent=ch?'✓ ঠিক আছে, এবার কপি করুন':'ছবির কনটেন্ট বদলালে বাটন চালু হবে'};
+  vis.addEventListener('input',chk);
+  go.addEventListener('click',async()=>{const ds=dt.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)){toast('তারিখ ঠিক নেই');return}
+    go.disabled=true;go.textContent='কপি হচ্ছে…';
+    try{const r=await api.getDataFor(ds.slice(0,7),t.key),used=new Set((r.posts||[]).filter(x=>x.date===ds).map(x=>+x.slot||0));
+      let slot=1;while(used.has(slot))slot++;
+      const data={date:ds,slot,category:p.category||'',occasion:p.occasion||'',title:p.title||'',visual:vis.value.trim(),caption:p.caption||'',contentName:p.contentName||'',
+        audience:p.audience||'',ref:p.ref||'',format:p.format||'',ctype:p.ctype||'',platform:p.platform||'FB + IG',status:'idea',assignee:'',output:'',uploadDate:'',
+        notes:'⇄ '+code+' থেকে কপি করা'+(p.notes?'\n'+p.notes:'')};
+      if(t.key==='etp')data.brand='etp';
+      await api.addPostTo(data,t.key);$('xcopy').close();
+      toast('✓ '+t.name+'-এ '+niceDate(ds)+' তারিখে বসেছে (পোস্ট '+bn(slot)+')')}
+    catch(e){if(isAuthErr(e)){$('xcopy').close();showGate(e);return}go.disabled=false;go.textContent=sn+'-তে কপি করুন';toast(errText(e))}});
+  $('xbody').replaceChildren(
+    h('div',{class:'xnote'},'টাইটেল, ক্যাপশন, ক্যাটাগরি, ফরম্যাট, টাইপ আর রেফারেন্স লিংক একই থাকবে। ',h('b',null,'শুধু ছবির কনটেন্ট '+sn+'-এর মতো করে বদলে দিন।')),
+    h('div',{class:'xrow'},h('span',{class:'xlab'},'কোন দিনে বসবে:'),dt,h('span',null,isDay?'দিবসের পোস্ট, তাই একই দিনে':'মূল তারিখের '+bn(XCOPY_GAP)+' দিন পরে')),
+    old?h('div',null,h('div',{class:'xlab'},'আগের ছবির কনটেন্ট ('+code+')'),h('div',{class:'xold'},old)):null,
+    h('div',null,h('div',{class:'xlab',style:'margin-bottom:4px'},'নতুন ছবির কনটেন্ট ('+t.name+')'),vis),
+    h('div',{class:'xact'},hint,go));
+  $('xcopy').showModal();vis.focus();chk()}
+
 async function openHistory(p,code){
   $('htitle').textContent='ইতিহাস · '+code;$('hbody').replaceChildren(h('p',{class:'hmuted'},'লোড হচ্ছে…'));$('hist').showModal();
   try{const list=await api.getHistory(p.id);
@@ -821,7 +864,8 @@ function card(p,i){
       h('div',{class:'cmeta'},
         h('div',{class:'icons'},
           h('button',{type:'button',class:'ibtn'+(p.notes?' has':''),title:'নোট','aria-label':'নোট',onclick:()=>{S.noteOpen.has(p.id)?S.noteOpen.delete(p.id):S.noteOpen.add(p.id);renderDay();if(S.noteOpen.has(p.id)){const el=document.querySelector('[data-id="'+p.id+'"] .pnote textarea');if(el)el.focus()}}},'📝'),
-          h('button',{type:'button',class:'ibtn',title:'ইতিহাস: কখন কী বদলেছে','aria-label':'ইতিহাস',onclick:()=>openHistory(p,code)},'🕘')),
+          h('button',{type:'button',class:'ibtn',title:'ইতিহাস: কখন কী বদলেছে','aria-label':'ইতিহাস',onclick:()=>openHistory(p,code)},'🕘'),
+          xTarget()?h('button',{type:'button',class:'ibtn xc',title:xTarget().name+'-এ কপি করুন (ছবির কনটেন্ট বদলে)','aria-label':xTarget().name+'-এ কপি করুন',onclick:()=>openCopy(p,code)},'⇄ '+xShort(xTarget())+'-তে কপি'):null),
         sel('platform',plat,'in','প্ল্যাটফর্ম'),txt('format','','ফরম্যাট, যেমন Carousel (5)',false,'ফরম্যাট'))),
     (p.notes||S.noteOpen.has(p.id))?h('div',{class:'pnote'},h('span',null,'📝 নোট'),txt('notes','','এই পোস্টের জন্য নোট লিখুন…',true,'নোট')):null,
     h('div',{class:'cbody'},
@@ -861,6 +905,7 @@ function openViewer(pv,label){
   $('viewer').showModal()}
 $('vclose').addEventListener('click',()=>$('viewer').close());
 $('hclose').addEventListener('click',()=>$('hist').close());
+$('xclose').addEventListener('click',()=>$('xcopy').close());
 $('viewer').addEventListener('close',()=>$('vbody').replaceChildren());
 $('viewer').addEventListener('click',e=>{if(e.target===$('viewer'))$('viewer').close()});
 

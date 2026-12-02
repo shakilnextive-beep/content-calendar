@@ -272,6 +272,8 @@ select.cat:focus{outline:2px solid var(--brand);outline-offset:1px}
 .comp .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;background:#FFF4DC;font-size:14px}
 .comp .cb{flex:1;min-width:0}
 .comp .cl{font-size:11.5px;color:var(--muted);line-height:1.2}
+.comp .ctg{background:none;border:none;padding:6px 0;font:inherit;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;width:100%;text-align:left}.comp .ctg:hover{color:var(--ink2)}
+.comp .ctg .chev{font-size:9px;transition:transform .15s}.comp.shut .ctg .chev{transform:rotate(-90deg)}.comp.shut{align-items:center}
 .comp .ct{font-size:13px;color:var(--ink2);line-height:1.5;margin:2px 0 5px}
 .comp .cp{display:flex;flex-wrap:wrap;gap:5px}
 .comp .cp a{font-size:12px;color:var(--brand);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:2px 9px}
@@ -547,14 +549,18 @@ const COMP=[
  [/অভিভাবক/,'Shikho: "প্রিয় অভিভাবক! কিছু কথা আপনার জন্য", 10MS-এর বৃত্তি পোস্ট',['Shikho','10 Minute School']],
  [/দিবস/,'Grameenphone-এর দিবসের পোস্ট',['Grameenphone']],
 ];
-function compRef(cat){const c=String(cat||'').trim(),k=prof();if(!c||!k)return null;const m=(k==='aa'?AA_COMP:COMP).find(x=>x[0].test(c));if(!m)return null;
-  return h('div',{class:'comp'},h('div',{class:'ic'},'💡'),h('div',{class:'cb'},h('div',{class:'cl'},'প্রতিযোগীর রেফারেন্স (আইডিয়া)'),h('div',{class:'ct'},m[1]),
-    h('div',{class:'cp'},m[2].map(n=>h('a',{href:PG[n],target:'_blank',rel:'noopener noreferrer'},n+' ↗')))))}
+// প্রতিযোগীর রেফারেন্স: শুরুতে বন্ধ, ▼ চাপলে খোলে
+function compRef(cat,id){const c=String(cat||'').trim(),k=prof();if(!c||!k)return null;const m=(k==='aa'?AA_COMP:COMP).find(x=>x[0].test(c));if(!m)return null;
+  const open=S.compOpen.has(id),tg=()=>{open?S.compOpen.delete(id):S.compOpen.add(id);renderDay()};
+  return h('div',{class:'comp'+(open?'':' shut')},h('div',{class:'ic'},'💡'),h('div',{class:'cb'},
+    h('button',{type:'button',class:'cl ctg','aria-expanded':String(open),onclick:tg},'প্রতিযোগীর রেফারেন্স (আইডিয়া)',h('span',{class:'chev'},'▼')),
+    open?h('div',{class:'ct'},m[1]):null,
+    open?h('div',{class:'cp'},m[2].map(n=>h('a',{href:PG[n],target:'_blank',rel:'noopener noreferrer'},n+' ↗'))):null))}
 
 /* ---------- অবস্থা ---------- */
 // রিফ্রেশ করলে আগের বাছাই করা দিন আর স্ক্রলের জায়গা ফিরিয়ে আনি (একই ট্যাবে)
 const VIEW=(()=>{try{const v=JSON.parse(sessionStorage.getItem('cc-view')||'null');return v&&/^\d{4}-\d{2}-\d{2}$/.test(v.sel)?v:null}catch(e){return null}})();
-const S={noteOpen:new Set(),platforms:[{key:'etp',name:'E-Test Paper'}],addingPlat:false,ym:(VIEW?VIEW.sel:todayStr()).slice(0,7),sel:VIEW?VIEW.sel:todayStr(),posts:[],team:[],sheetUrl:'',me:lsGet('cc-me')||'',loaded:false,stale:false,err:false,
+const S={noteOpen:new Set(),compOpen:new Set(),platforms:[{key:'etp',name:'E-Test Paper'}],addingPlat:false,ym:(VIEW?VIEW.sel:todayStr()).slice(0,7),sel:VIEW?VIEW.sel:todayStr(),posts:[],team:[],sheetUrl:'',me:lsGet('cc-me')||'',loaded:false,stale:false,err:false,
   pending:0,cardsDirty:false,open:new Set(),shut:new Set(),foldSeen:new Set(),confirmDel:null,focusNew:null,lastDay:''};
 let seq=0,toastT=null;
 
@@ -763,6 +769,9 @@ function copyText(t,msg){const fb=()=>{const ta=h('textarea',{style:'position:fi
 /* ইতিহাস: কোন ঘরে কখন কে কী বদলেছে */
 /* ---------- ETP ⇄ AA কপি: ছবির কনটেন্ট বদলে অন্য প্ল্যাটফর্মে ৫ দিন পরে বসে (দিবসের পোস্ট একই দিনে) ---------- */
 const XCOPY_GAP=5;
+// কপির তথ্য ("⇄ … থেকে কপি করা") নোটে জমা থাকে, কিন্তু কার্ডে নোট খোলে না; ইতিহাসে দেখায়
+const copyLines=p=>String(p.notes||'').split('\n').filter(l=>/^⇄ /.test(l.trim()));
+const userNotes=p=>String(p.notes||'').split('\n').filter(l=>!/^⇄ /.test(l.trim())).join('\n').trim();
 function xTarget(){const k=prof();if(k==='etp')return S.platforms.find(x=>/admission/i.test(x.name))||null;if(k==='aa')return S.platforms.find(x=>x.key==='etp')||null;return null}
 function xShort(t){return t.key==='etp'?'ETP':t.name.trim().split(/\s+/).map(w=>w[0]||'').join('').toUpperCase()}
 function xDate(p){if(/দিবস/.test(p.category||''))return p.date;const [y,m,d]=p.date.split('-').map(Number);return ymd(new Date(y,m-1,d+XCOPY_GAP))}
@@ -822,9 +831,10 @@ function openCopy(p,code){
 
 async function openHistory(p,code){
   $('htitle').textContent='ইতিহাস · '+code;$('hbody').replaceChildren(h('p',{class:'hmuted'},'লোড হচ্ছে…'));$('hist').showModal();
+  const cp=copyLines(p).map(l=>h('div',{class:'hrow',style:'background:#EEF0FF;border-radius:10px;padding:8px 10px'},h('div',{class:'hmeta'},h('b',null,'কপি থেকে তৈরি')),h('div',null,l.trim())));
   try{const list=await api.getHistory(p.id);
-    if(!list.length){$('hbody').replaceChildren(h('p',{class:'hmuted'},'এখনো কোনো পরিবর্তনের রেকর্ড নেই। এখন থেকে যা বদলাবেন তা এখানে দেখা যাবে।'));return}
-    $('hbody').replaceChildren(...list.map(x=>{const dt=new Date(x.at);
+    if(!list.length){$('hbody').replaceChildren(...cp,h('p',{class:'hmuted'},'এখনো কোনো পরিবর্তনের রেকর্ড নেই। এখন থেকে যা বদলাবেন তা এখানে দেখা যাবে।'));return}
+    $('hbody').replaceChildren(...cp,...list.map(x=>{const dt=new Date(x.at);
       return h('div',{class:'hrow'},h('div',{class:'hmeta'},h('b',null,x.by||'—'),' · '+dt.toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' · '+x.action+(x.field?' — '+x.field:'')),
         x.action==='বদল'?h('div',{class:'hdiff'},h('div',{class:'old'},h('span',null,'আগে'),x.from||'(ফাঁকা)'),h('div',{class:'new'},h('span',null,'পরে'),x.to||'(ফাঁকা)')):(x.from||x.to?h('div',{class:'hdiff'},h('div',null,x.from||x.to)):null))}))}
   catch(e){if(isAuthErr(e)){$('hist').close();showGate(e);return}$('hbody').replaceChildren(h('p',{class:'hmuted'},'ইতিহাস আনা গেল না, আবার চেষ্টা করুন'))}}
@@ -899,17 +909,17 @@ function card(p,i){
         h('div',{class:'d'},WD_EN[wd]+', '+MONTHS_EN[m-1].slice(0,3)+' '+d+(p.slot>PER_DAY?' · অতিরিক্ত':'')))),
       h('div',{class:'cmeta'},
         h('div',{class:'icons'},
-          h('button',{type:'button',class:'ibtn'+(p.notes?' has':''),title:'নোট','aria-label':'নোট',onclick:()=>{S.noteOpen.has(p.id)?S.noteOpen.delete(p.id):S.noteOpen.add(p.id);renderDay();if(S.noteOpen.has(p.id)){const el=document.querySelector('[data-id="'+p.id+'"] .pnote textarea');if(el)el.focus()}}},'📝'),
+          h('button',{type:'button',class:'ibtn'+(userNotes(p)?' has':''),title:'নোট','aria-label':'নোট',onclick:()=>{S.noteOpen.has(p.id)?S.noteOpen.delete(p.id):S.noteOpen.add(p.id);renderDay();if(S.noteOpen.has(p.id)){const el=document.querySelector('[data-id="'+p.id+'"] .pnote textarea');if(el)el.focus()}}},'📝'),
           h('button',{type:'button',class:'ibtn',title:'ইতিহাস: কখন কী বদলেছে','aria-label':'ইতিহাস',onclick:()=>openHistory(p,code)},'🕘'),
           xTarget()?h('button',{type:'button',class:'ibtn xc',title:xTarget().name+'-এ কপি করুন (ছবির কনটেন্ট বদলে)','aria-label':xTarget().name+'-এ কপি করুন',onclick:()=>openCopy(p,code)},'⇄ '+xShort(xTarget())+'-তে কপি'):null),
         sel('platform',plat,'in','প্ল্যাটফর্ম'),txt('format','','ফরম্যাট, যেমন Carousel (5)',false,'ফরম্যাট'))),
-    (p.notes||S.noteOpen.has(p.id))?h('div',{class:'pnote'},h('span',null,'📝 নোট'),txt('notes','','এই পোস্টের জন্য নোট লিখুন…',true,'নোট')):null,
+    (userNotes(p)||S.noteOpen.has(p.id))?h('div',{class:'pnote'},h('span',null,'📝 নোট'),txt('notes','','এই পোস্টের জন্য নোট লিখুন…',true,'নোট')):null,
     h('div',{class:'cbody'},
       h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;align-items:center'},cat,isLate(p,t)?h('span',{class:'late'},'তারিখ পেরিয়েছে'):null),
       txt('title','ttl','পোস্টের টাইটেল লিখুন',true,'পোস্টের টাইটেল'),
       fold('img','Image content','visual','ছবিতে কী থাকবে: লেখা, রং, লেআউট…'),
       fold('fb','Facebook caption','caption','ক্যাপশন, CTA আর হ্যাশট্যাগ সব এখানে লিখুন…'),
-      h('div',{class:'links'},compRef(p.category),link('ref','ref','রেফারেন্স লিংক','https://… (ডিজাইনের রেফারেন্স)'),link('output','out','আউটপুট লিংক (Google Drive)','কাজ শেষে Drive লিংক দিন'))),
+      h('div',{class:'links'},compRef(p.category,p.id),link('ref','ref','রেফারেন্স লিংক','https://… (ডিজাইনের রেফারেন্স)'),link('output','out','আউটপুট লিংক (Google Drive)','কাজ শেষে Drive লিংক দিন'))),
     h('div',{class:'cfoot'},status,sel('assignee',people,'chip','দায়িত্বে'),h('span',{class:'spacer'}),ind,
       h('button',{class:'mbtn',type:'button','aria-expanded':open?'true':'false',onclick:()=>{open?S.open.delete(p.id):S.open.add(p.id);renderDay()}},open?'কম দেখান ▴':'আরও ▾')),
     open?h('div',{class:'more'},

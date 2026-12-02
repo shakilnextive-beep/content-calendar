@@ -168,6 +168,34 @@ button{cursor:pointer}
 .slot.carry .carrynote{border:0;border-radius:99px;padding:3px 12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
 .card:focus-within{border-color:#C7C8FA;box-shadow:0 0 0 3px rgba(91,91,240,.08),var(--shadow)}
+.pno .code{all:unset;cursor:pointer;font-family:var(--num);font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--brand-d)}
+.pno .code:hover{text-decoration:underline}
+.cmeta .icons{display:flex;gap:4px;margin-bottom:2px}
+.ibtn{border:1px solid var(--line);background:var(--card);border-radius:8px;width:28px;height:26px;display:grid;place-items:center;font-size:13px;cursor:pointer;filter:grayscale(1);opacity:.75}
+.ibtn:hover,.ibtn.has{filter:none;opacity:1;border-color:#F3D27A}
+.ibtn.has{background:#FFF7DB}
+.cmeta select.ctype{font-weight:600;color:var(--ink2)}
+.pnote{margin:10px 16px 0;background:#FFF7DB;border:1px solid #F3D27A;border-radius:10px;padding:6px 10px}
+.pnote span{font-size:11.5px;font-weight:700;color:#7A5200}
+.pnote .in{background:transparent;font-size:13.5px;min-height:38px;padding:2px 0}
+.lk .wa{flex:none;width:30px;height:28px;border-radius:8px;display:grid;place-items:center;background:#25D366;color:#fff}
+.lk .wa svg{width:17px;height:17px}
+.lk .wa:hover{background:#1EBE5A}
+.xslot{display:flex;align-items:center;justify-content:center;min-height:90px;border:1.5px dashed var(--line2);border-radius:var(--r)}
+.xbtn{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.xbtn:hover{border-color:var(--red);color:var(--red-ink)}
+#hist{border:none;padding:0;border-radius:16px;width:min(620px,94vw);max-height:80vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#hist::backdrop{background:rgba(8,12,24,.5)}
+#hist[open]{display:flex;flex-direction:column}
+.hbody{overflow:auto;padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.hmuted{color:var(--muted);margin:6px 0}
+.hrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.hmeta{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.hmeta b{color:var(--ink)}
+.hdiff{display:grid;gap:6px;font-size:13.5px;white-space:pre-wrap;word-break:break-word}
+.hdiff .old{background:#FDECEC;border-radius:8px;padding:6px 8px;color:#7F1D1D}
+.hdiff .new{background:#E8F7EF;border-radius:8px;padding:6px 8px;color:#14532D}
+.hdiff span{display:block;font-size:11px;font-weight:700;opacity:.7}
 .ctop{display:flex;justify-content:space-between;gap:10px;padding:14px 16px 0}
 .pno{display:flex;align-items:center;gap:10px}
 .pno .n{width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--num);font-weight:700;font-size:16px;box-shadow:0 6px 14px rgba(91,91,240,.3)}
@@ -378,6 +406,7 @@ select.cat:focus{outline:2px solid var(--brand);outline-offset:1px}
 </div>
 <datalist id="cats"><option value="প্রোমো"><option value="টিপস"><option value="কুইজ"><option value="হিউমার"><option value="ডেইলি এক্সাম"><option value="রিসোর্স"><option value="টেস্টিমোনিয়াল"><option value="মোটিভেশন"><option value="অফার"><option value="টিজার"><option value="কনটেস্ট"><option value="নিউজ"><option value="অভিভাবক"><option value="দিবস"></datalist>
 <dialog id="viewer" aria-labelledby="vtitle"><div class="vh"><b id="vtitle">প্রিভিউ</b><a id="vopen" target="_blank" rel="noopener noreferrer">নতুন ট্যাবে খুলুন ↗</a><button type="button" id="vclose">বন্ধ করুন</button></div><div class="vb" id="vbody"></div></dialog>
+<dialog id="hist" aria-labelledby="htitle"><div class="vh"><b id="htitle">ইতিহাস</b><button type="button" id="hclose">বন্ধ করুন</button></div><div class="hbody" id="hbody"></div></dialog>
 <div id="toast" hidden role="status"></div>
 <div id="gate" hidden><form class="gbox" id="gform" autocomplete="on">
   <div class="glogo">CC</div>
@@ -433,14 +462,14 @@ const api=(function(){
   if(window.google&&google.script&&google.script.run){
     const call=name=>(...args)=>new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[name](...args));
     const tk=()=>lsGet('cc-token')||'';
-    return {preview:false,login:call('login'),addPlatform:n=>call('addPlatform')(n,tk()),getData:m=>call('getData')(m,tk(),CUR_PLAT),addPost:d=>call('addPost')(d,tk(),CUR_PLAT),updatePost:(i,x)=>call('updatePost')(i,x,tk(),CUR_PLAT),deletePost:i=>call('deletePost')(i,tk(),CUR_PLAT)};
+    return {preview:false,login:call('login'),addPlatform:n=>call('addPlatform')(n,tk()),getData:m=>call('getData')(m,tk(),CUR_PLAT),addPost:d=>call('addPost')(d,tk(),CUR_PLAT,S.me),updatePost:(i,x)=>call('updatePost')(i,x,tk(),CUR_PLAT,S.me),deletePost:i=>call('deletePost')(i,tk(),CUR_PLAT,S.me),getHistory:i=>call('getHistory')(i,tk(),CUR_PLAT)};
   }
   // Google-এর বাইরে (GitHub Pages) থেকে খুললে Apps Script-এর এই ঠিকানায় ডেটা পড়ে-লেখে
   if(/\.github\.io$/.test(location.hostname)||/[?&]api=live/.test(location.search)){
     const tk=()=>lsGet('cc-token')||'';
     const call=(fn,...args)=>fetch(API_URL,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})
       .then(r=>{if(!r.ok)throw new Error('network');return r.json()}).then(j=>{if(!j.ok)throw new Error(j.error||'error');return j.data});
-    return {preview:false,login:pw=>call('login',pw),addPlatform:n=>call('addPlatform',n,tk()),getData:m=>call('getData',m,tk(),CUR_PLAT),addPost:d=>call('addPost',d,tk(),CUR_PLAT),updatePost:(i,x)=>call('updatePost',i,x,tk(),CUR_PLAT),deletePost:i=>call('deletePost',i,tk(),CUR_PLAT)};
+    return {preview:false,login:pw=>call('login',pw),addPlatform:n=>call('addPlatform',n,tk()),getData:m=>call('getData',m,tk(),CUR_PLAT),addPost:d=>call('addPost',d,tk(),CUR_PLAT,S.me),updatePost:(i,x)=>call('updatePost',i,x,tk(),CUR_PLAT,S.me),deletePost:i=>call('deletePost',i,tk(),CUR_PLAT,S.me),getHistory:i=>call('getHistory',i,tk(),CUR_PLAT)};
   }
   const t=new Date(),off=n=>{const x=new Date(t);x.setDate(x.getDate()+n);return ymd(x)},now=Date.now();
   const team=['রাফি','নুসরাত','সাকিব'];
@@ -450,13 +479,14 @@ const api=(function(){
   let store=[];PLAN.forEach(d=>{const [head,occ]=d.split('|'),[dd,cats]=head.split(':');
     cats.split(',').forEach((c,i)=>c==='কুইজ'&&store.push({id:'p'+dd+i,date:'2026-12-'+dd,slot:i+1,category:c,occasion:occ||'',format:FMT[c]||'',visual:c==='কুইজ'?(QUIZ[dd]||''):''}))});
   store=store.map((p,i)=>Object.assign({},base,{audience:''},p,{plat:'etp',createdAt:now+i,updatedAt:now+i}));
-  let plats=[{key:'etp',name:'E-Test Paper'}];
+  let plats=[{key:'etp',name:'E-Test Paper'}];const hist=[];const logH=(id,action,field,from,to)=>hist.push({id,at:Date.now(),by:S.me||'—',action,field,from:String(from??''),to:String(to??'')});
   const later=v=>new Promise(r=>setTimeout(()=>r(JSON.parse(JSON.stringify(v))),220));
   return {preview:true,login:pw=>pw==='demo'?later('demo-token'):new Promise((_,j)=>setTimeout(()=>j(new Error('wrong_password')),400)),
     addPlatform:n=>{n=String(n||'').trim();if(!n)return Promise.reject(new Error('bad_name'));if(plats.some(p=>p.name.toLowerCase()===n.toLowerCase()))return Promise.reject(new Error('exists'));const k='p'+Date.now();plats.push({key:k,name:n});return later({key:k,name:n,platforms:plats})},
     getData:m=>later({posts:store.filter(p=>p.plat===CUR_PLAT&&p.date.slice(0,7)===m),team,sheetUrl:'',platforms:plats}),
     addPost:x=>{const p=Object.assign({},base,x,{plat:CUR_PLAT,id:'p'+Date.now(),createdAt:Date.now(),updatedAt:Date.now()});store.push(p);return later({id:p.id,updatedAt:p.updatedAt})},
-    updatePost:(id,patch)=>{const p=store.find(p=>p.id===id);if(!p)return Promise.reject(new Error('not_found'));Object.assign(p,patch,{updatedAt:Date.now()});return later({updatedAt:p.updatedAt})},
+    getHistory:id=>later(hist.filter(x=>x.id===id).slice().reverse()),
+    updatePost:(id,patch)=>{const p=store.find(p=>p.id===id);if(!p)return Promise.reject(new Error('not_found'));for(const k in patch)if(String(p[k]??'')!==String(patch[k]??''))logH(id,'বদল',k,p[k],patch[k]);Object.assign(p,patch,{updatedAt:Date.now()});return later({updatedAt:p.updatedAt})},
     deletePost:id=>{if(!store.some(p=>p.id===id))return Promise.reject(new Error('not_found'));store=store.filter(p=>p.id!==id);return later(true)}};
 })();
 
@@ -485,7 +515,7 @@ function compRef(cat){const c=String(cat||'').trim();if(!c||CUR_PLAT!=='etp')ret
 /* ---------- অবস্থা ---------- */
 // রিফ্রেশ করলে আগের বাছাই করা দিন আর স্ক্রলের জায়গা ফিরিয়ে আনি (একই ট্যাবে)
 const VIEW=(()=>{try{const v=JSON.parse(sessionStorage.getItem('cc-view')||'null');return v&&/^\d{4}-\d{2}-\d{2}$/.test(v.sel)?v:null}catch(e){return null}})();
-const S={platforms:[{key:'etp',name:'E-Test Paper'}],addingPlat:false,ym:(VIEW?VIEW.sel:todayStr()).slice(0,7),sel:VIEW?VIEW.sel:todayStr(),posts:[],team:[],sheetUrl:'',me:lsGet('cc-me')||'',loaded:false,stale:false,err:false,
+const S={noteOpen:new Set(),platforms:[{key:'etp',name:'E-Test Paper'}],addingPlat:false,ym:(VIEW?VIEW.sel:todayStr()).slice(0,7),sel:VIEW?VIEW.sel:todayStr(),posts:[],team:[],sheetUrl:'',me:lsGet('cc-me')||'',loaded:false,stale:false,err:false,
   pending:0,cardsDirty:false,open:new Set(),shut:new Set(),foldSeen:new Set(),confirmDel:null,focusNew:null,lastDay:''};
 let seq=0,toastT=null;
 
@@ -521,6 +551,16 @@ function cardsFocused(){const a=document.activeElement;return !!(a&&$('cards').c
 function niceDate(ds){const [y,m,d]=ds.split('-').map(Number);return bn(d)+' '+MONTHS[m-1]+', '+WD[new Date(y,m-1,d).getDay()]}
 
 /* ---------- আঁকা ---------- */
+/* ---------- ডিজাইন নাম্বার: মাসের শুরু থেকে তারিখের ক্রমে ১, ২, ৩… (প্রতিটা প্ল্যাটফর্মে আলাদা) ---------- */
+const WA_ICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>';
+const CTYPES={SMP:'SMP',Reel:'Reel',Motion:'M'};
+const CTYPE_LABEL={SMP:'পোস্ট',Reel:'রিল',Motion:'মোশন'};
+function platPrefix(){if(CUR_PLAT==='etp')return 'ETP';const n=platName().trim().split(/\s+/).map(w=>w[0]||'').join('').toUpperCase().replace(/[^A-Z0-9]/g,'');return n||'P'}
+function guessType(f){f=String(f||'').toLowerCase();if(/মোশন|motion/.test(f))return 'Motion';if(/রিল|reel|ভিডিও|video/.test(f))return 'Reel';return 'SMP'}
+function ctypeOf(p){return CTYPES[p.ctype]?p.ctype:guessType(p.format)}
+function designNo(p){const ym=p.date.slice(0,7);const list=S.posts.filter(x=>x.date&&x.date.slice(0,7)===ym).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:((a.slot||0)-(b.slot||0))||((a.createdAt||0)-(b.createdAt||0)));return list.findIndex(x=>x.id===p.id)+1}
+function designCode(p){return platPrefix()+' '+CTYPES[ctypeOf(p)]+' '+designNo(p)}
+
 /* ---------- প্ল্যাটফর্ম ---------- */
 const PCOL=['#5B5BF0','#10B981','#F59E0B','#EF4444','#06B6D4','#A855F7','#EC4899','#84CC16'];
 function platName(){const p=S.platforms.find(x=>x.key===CUR_PLAT);return p?p.name:'E-Test Paper'}
@@ -640,6 +680,7 @@ function renderDay(){
   const slotsFor=(day,list)=>{const out=list.map((p,i)=>card(p,i));
     if(S.loaded){const used=new Set(list.map(p=>p.slot));let n=1;
       for(let i=list.length;i<PER_DAY;i++){while(used.has(n))n++;used.add(n);out.push(emptySlot(day,n))}}
+    if(S.loaded)out.push(extraSlot(day,list));
     return out};
   // শুক্রবার অফিস বন্ধ: বৃহস্পতিবারে শুক্রবারের ৩টা পোস্টও দেখাই, হালকা রঙে আলাদা করে
   const wd=new Date(ds+'T00:00:00').getDay();
@@ -647,11 +688,10 @@ function renderDay(){
   const carry=el=>{el.classList.add('carry');el.prepend(h('div',{class:'carrynote'},'🗓 শুক্রবারের পোস্ট · '+niceDate(fri)));return el};
   let cards;
   if(wd===4){
-    cards=slotsFor(ds,ps);
-    if(fri.slice(0,7)===S.ym){
-      cards.push(h('div',{class:'carryhead'},h('b',null,'শুক্রবার অফিস বন্ধ'),' — কালকের ('+niceDate(fri)+') ৩টা পোস্টও আজ বৃহস্পতিবারেই করে রাখুন।'));
-      cards.push(...slotsFor(fri,dayPosts(fri)).map(carry));
-    }
+    cards=[];
+    if(fri.slice(0,7)===S.ym)cards.push(h('div',{class:'carryhead'},h('b',null,'শুক্রবার অফিস বন্ধ'),' — কালকের ('+niceDate(fri)+') ৩টা পোস্টও আজ বৃহস্পতিবারেই করে রাখুন। হালকা হলুদ কার্ডগুলো শুক্রবারের।'));
+    cards.push(...slotsFor(ds,ps));
+    if(fri.slice(0,7)===S.ym)cards.push(...slotsFor(fri,dayPosts(fri)).map(carry));
   }else if(wd===5){
     cards=[h('div',{class:'carryhead'},h('b',null,'শুক্রবার অফিস বন্ধ'),' — এই পোস্টগুলো আগের দিন বৃহস্পতিবারে করা হয়, শুধু আজ আপলোড হবে।')].concat(slotsFor(ds,ps).map(carry));
   }else cards=slotsFor(ds,ps);
@@ -660,11 +700,35 @@ function renderDay(){
   if(S.focusNew){const el=document.querySelector('[data-id="'+S.focusNew+'"] .ttl');S.focusNew=null;if(el)el.focus()}
 }
 
+/* ইমার্জেন্সি: দিনের ৩টার বাইরে অতিরিক্ত পোস্ট */
+function extraSlot(ds,list){
+  const n=Math.max(PER_DAY,...list.map(p=>p.slot||0))+1;
+  const b=h('button',{class:'xbtn',type:'button',onclick:async()=>{
+    b.disabled=true;b.textContent='যোগ হচ্ছে…';
+    const data={date:ds,slot:n,title:'',status:'idea',category:'',format:'',ctype:'SMP',occasion:'',platform:lsGet('cc-platform')||'FB + IG',audience:lsGet('cc-aud')||'SSC ও HSC শিক্ষার্থী',assignee:S.me};
+    const r=await write({call:()=>api.addPost(data)});
+    if(r&&r.id){S.posts.push(Object.assign({id:r.id,createdAt:Date.now(),updatedAt:r.updatedAt||Date.now(),visual:'',caption:'',contentName:'',notes:'',ref:'',output:'',uploadDate:''},data));S.focusNew=r.id;render()}
+    else{b.disabled=false;b.textContent='＋ অতিরিক্ত পোস্ট (ইমার্জেন্সি)'}}},'＋ অতিরিক্ত পোস্ট (ইমার্জেন্সি)');
+  return h('div',{class:'xslot'},b)}
+
+function copyText(t,msg){const fb=()=>{const ta=h('textarea',{style:'position:fixed;opacity:0'});ta.value=t;document.body.append(ta);ta.select();try{document.execCommand('copy');toast(msg)}catch(e){toast('কপি করা গেল না')}ta.remove()};
+  try{navigator.clipboard.writeText(t).then(()=>toast(msg),fb)}catch(e){fb()}}
+
+/* ইতিহাস: কোন ঘরে কখন কে কী বদলেছে */
+async function openHistory(p,code){
+  $('htitle').textContent='ইতিহাস · '+code;$('hbody').replaceChildren(h('p',{class:'hmuted'},'লোড হচ্ছে…'));$('hist').showModal();
+  try{const list=await api.getHistory(p.id);
+    if(!list.length){$('hbody').replaceChildren(h('p',{class:'hmuted'},'এখনো কোনো পরিবর্তনের রেকর্ড নেই। এখন থেকে যা বদলাবেন তা এখানে দেখা যাবে।'));return}
+    $('hbody').replaceChildren(...list.map(x=>{const dt=new Date(x.at);
+      return h('div',{class:'hrow'},h('div',{class:'hmeta'},h('b',null,x.by||'—'),' · '+dt.toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' · '+x.action+(x.field?' — '+x.field:'')),
+        x.action==='বদল'?h('div',{class:'hdiff'},h('div',{class:'old'},h('span',null,'আগে'),x.from||'(ফাঁকা)'),h('div',{class:'new'},h('span',null,'পরে'),x.to||'(ফাঁকা)')):(x.from||x.to?h('div',{class:'hdiff'},h('div',null,x.from||x.to)):null))}))}
+  catch(e){if(isAuthErr(e)){$('hist').close();showGate(e);return}$('hbody').replaceChildren(h('p',{class:'hmuted'},'ইতিহাস আনা গেল না, আবার চেষ্টা করুন'))}}
+
 function emptySlot(ds,n){
   const b=h('button',{class:'addbtn',type:'button',onclick:async()=>{
     b.disabled=true;b.textContent='যোগ হচ্ছে…';
     const pl=planOf(ds,n);
-    const data={date:ds,slot:n,title:'',status:'idea',category:pl?pl.cat:'',format:pl?pl.fmt:'',occasion:pl?pl.occ:'',platform:lsGet('cc-platform')||'FB + IG',audience:lsGet('cc-aud')||'SSC ও HSC শিক্ষার্থী',assignee:S.me};
+    const data={date:ds,slot:n,title:'',status:'idea',category:pl?pl.cat:'',format:pl?pl.fmt:'',ctype:guessType(pl?pl.fmt:''),occasion:pl?pl.occ:'',platform:lsGet('cc-platform')||'FB + IG',audience:lsGet('cc-aud')||'SSC ও HSC শিক্ষার্থী',assignee:S.me};
     const r=await write({call:()=>api.addPost(data)});
     if(r&&r.id){S.posts.push(Object.assign({id:r.id,createdAt:Date.now(),updatedAt:r.updatedAt||Date.now(),visual:'',caption:'',contentName:'',notes:'',ref:'',output:'',uploadDate:''},data));S.focusNew=r.id;render()}
     else{b.disabled=false;b.textContent=lbl}}},'');
@@ -695,6 +759,7 @@ function card(p,i){
     return h('div',{class:'lk '+k+(isUrl(v)?' has':'')},h('div',{class:'ic',html:ICON[ic]}),
       h('label',null,h('span',null,label),txt(k,'',ph,false,label,'url')),
       pv?h('button',{class:'eyeb',type:'button',title:'ড্যাশবোর্ডেই '+pv.kind+' দেখুন',onclick:()=>openViewer(pv,label)},'👁 প্রিভিউ'):null,
+      k==='output'&&isUrl(v)?h('a',{class:'wa',href:'https://wa.me/?text='+encodeURIComponent(v+'\n\n'),target:'_blank',rel:'noopener noreferrer',title:'WhatsApp-এ পাঠান (লিংক আর প্রিভিউসহ)','aria-label':'WhatsApp-এ পাঠান',html:WA_ICON}):null,
       h('a',{href:isUrl(v)?v:'#',target:'_blank',rel:'noopener noreferrer','aria-disabled':isUrl(v)?'false':'true'},'খুলুন ↗'))};
   // খোলা/বন্ধ করা যায় এমন অংশ: Image content (এডিটরের জন্য) আর Facebook caption (যে পোস্ট দেবে তার জন্য)
   const fold=(key,label,field,ph)=>{const id=p.id+':'+key,isOpen=!S.shut.has(id),first=(p[field]||'').split('\n').find(x=>x.trim())||'';
@@ -719,10 +784,20 @@ function card(p,i){
   cat.value=cur;
   cat.addEventListener('change',()=>{const v=cat.value;if(v===cur)return;const patch={category:v};
     if(v&&FMT[v]&&(!p.format||p.format===FMT[cur]))patch.format=FMT[v];save(patch)});
+  const dno=designNo(p),code=designCode(p);
+  const ctsel=h('select',{class:'in ctype','aria-label':'কনটেন্ট টাইপ'},Object.keys(CTYPES).map(k=>h('option',{value:k},CTYPE_LABEL[k]+' ('+CTYPES[k]+')')));
+  ctsel.value=ctypeOf(p);ctsel.addEventListener('change',()=>save({ctype:ctsel.value}));
   return h('article',{class:'card','data-id':p.id},
     h('div',{class:'ctop'},
-      h('div',{class:'pno'},h('div',{class:'n'},p.slot||i+1),h('div',null,h('div',{class:'t'},'POST '+(p.slot||i+1)),h('div',{class:'d'},WD_EN[wd]+', '+MONTHS_EN[m-1].slice(0,3)+' '+d))),
-      h('div',{class:'cmeta'},sel('platform',plat,'in','প্ল্যাটফর্ম'),txt('format','','ফরম্যাট, যেমন Carousel (5)',false,'ফরম্যাট'))),
+      h('div',{class:'pno'},h('div',{class:'n'},String(dno)),h('div',null,
+        h('button',{type:'button',class:'code',title:'ডিজাইন নাম্বার কপি করুন',onclick:()=>copyText(code,'“'+code+'” কপি হয়েছে')},code),
+        h('div',{class:'d'},WD_EN[wd]+', '+MONTHS_EN[m-1].slice(0,3)+' '+d+(p.slot>PER_DAY?' · অতিরিক্ত':'')))),
+      h('div',{class:'cmeta'},
+        h('div',{class:'icons'},
+          h('button',{type:'button',class:'ibtn'+(p.notes?' has':''),title:'নোট','aria-label':'নোট',onclick:()=>{S.noteOpen.has(p.id)?S.noteOpen.delete(p.id):S.noteOpen.add(p.id);renderDay();if(S.noteOpen.has(p.id)){const el=document.querySelector('[data-id="'+p.id+'"] .pnote textarea');if(el)el.focus()}}},'📝'),
+          h('button',{type:'button',class:'ibtn',title:'ইতিহাস: কখন কী বদলেছে','aria-label':'ইতিহাস',onclick:()=>openHistory(p,code)},'🕘')),
+        ctsel,sel('platform',plat,'in','প্ল্যাটফর্ম'),txt('format','','ফরম্যাট, যেমন Carousel (5)',false,'ফরম্যাট'))),
+    (p.notes||S.noteOpen.has(p.id))?h('div',{class:'pnote'},h('span',null,'📝 নোট'),txt('notes','','এই পোস্টের জন্য নোট লিখুন…',true,'নোট')):null,
     h('div',{class:'cbody'},
       h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;align-items:center'},cat,isLate(p,t)?h('span',{class:'late'},'তারিখ পেরিয়েছে'):null),
       txt('title','ttl','পোস্টের টাইটেল লিখুন',true,'পোস্টের টাইটেল'),
@@ -734,7 +809,6 @@ function card(p,i){
     open?h('div',{class:'more'},
       h('label',null,'কনটেন্ট নাম',txt('contentName','','যেমন: ৩০ দিনের প্ল্যান',false,'কনটেন্ট নাম')),
       h('label',null,'অডিয়েন্স',txt('audience','','যেমন: SSC ও HSC শিক্ষার্থী',false,'অডিয়েন্স')),
-      h('label',{class:'w'},'ফিচার / নোট',txt('notes','','টিমের জন্য নোট',true,'ফিচার / নোট')),
       h('label',null,'দিবস',txt('occasion','','যেমন: বিজয় দিবস',false,'দিবস')),
       p.uploadDate?h('label',{class:'w'},'আপলোডের তারিখ: '+niceDate(p.uploadDate)):null,
       S.confirmDel===p.id
@@ -760,6 +834,7 @@ function openViewer(pv,label){
   $('vbody').replaceChildren(pv.embed?h('iframe',{src:pv.embed,title:label+' প্রিভিউ',allow:'autoplay; encrypted-media; fullscreen',allowfullscreen:true}):h('img',{src:pv.img||pv.thumb,alt:label}));
   $('viewer').showModal()}
 $('vclose').addEventListener('click',()=>$('viewer').close());
+$('hclose').addEventListener('click',()=>$('hist').close());
 $('viewer').addEventListener('close',()=>$('vbody').replaceChildren());
 $('viewer').addEventListener('click',e=>{if(e.target===$('viewer'))$('viewer').close()});
 

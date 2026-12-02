@@ -768,11 +768,13 @@ function openCopy(p,code){
     dnote.textContent=m==='auto'?(isDay?'দিবসের পোস্ট, তাই একই দিনে: ':'মূল তারিখের '+bn(XCOPY_GAP)+' দিন পরে: ')+niceDate(auto):'ক্যালেন্ডার থেকে তারিখ বাছুন';lsSet('cc-xmode',m);if(m==='me')dt.focus()};
   rAuto.addEventListener('change',()=>setMode('auto'));rMe.addEventListener('change',()=>setMode('me'));
   const vis=h('textarea',{id:'xvis',placeholder:sn+'-এর জন্য ছবিতে কী থাকবে লিখুন…','aria-label':'নতুন ছবির কনটেন্ট'});vis.value=old;
-  const go=h('button',{type:'button',class:'xgo',disabled:true},sn+'-তে কপি করুন');
-  const hint=h('span',{class:'hmuted',style:'font-size:12.5px'},'ছবির কনটেন্ট বদলালে বাটন চালু হবে');
-  const chk=()=>{const ch=vis.value.trim()!==''&&vis.value.trim()!==old.trim();go.disabled=!ch;vis.className=ch?'ok':'';hint.textContent=ch?'✓ ঠিক আছে, এবার কপি করুন':'ছবির কনটেন্ট বদলালে বাটন চালু হবে'};
+  const go=h('button',{type:'button',class:'xgo'},sn+'-তে কপি করুন');
+  const hint=h('span',{class:'hmuted',style:'font-size:12.5px'},'');let same=false,sure=false;
+  const chk=()=>{same=vis.value.trim()===old.trim();sure=false;vis.className=same?'':'ok';go.disabled=false;
+    go.textContent=sn+'-তে কপি করুন';hint.textContent=same?'ছবির কনটেন্ট একই আছে। দরকার হলে বদলে নিন':'✓ ঠিক আছে, এবার কপি করুন'};
   vis.addEventListener('input',chk);
   go.addEventListener('click',async()=>{const ds=rAuto.checked?auto:dt.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)){toast('আগে তারিখ বাছুন');dt.focus();return}
+    if(same&&!sure){sure=true;go.textContent='হ্যাঁ, একই রেখে কপি করুন';hint.textContent='ছবির কনটেন্ট বদলাননি। একই রেখে কপি করতে আবার চাপুন';return}
     go.disabled=true;go.textContent='কপি হচ্ছে…';
     try{const r=await api.getDataFor(ds.slice(0,7),t.key),used=new Set((r.posts||[]).filter(x=>x.date===ds).map(x=>+x.slot||0));
       let slot=1;while(used.has(slot))slot++;

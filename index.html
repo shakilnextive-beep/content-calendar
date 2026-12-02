@@ -309,6 +309,7 @@ select.cat:focus{outline:2px solid var(--brand);outline-offset:1px}
 .confirm button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13px}
 .confirm .yes{color:#fff;background:var(--red);border-color:var(--red)}
 .slot .plan{display:flex;flex-direction:column;align-items:center;gap:4px}
+.slot .plan .pt{font-size:13.5px;color:var(--ink2);text-align:center;max-width:300px;line-height:1.45}
 .slot .pk{font-size:12px;color:var(--muted)}
 .slot .pc{font-size:20px;font-weight:700;color:var(--brand-d);background:var(--brand-soft);border-radius:99px;padding:4px 16px}
 .slot .pf{font-size:12.5px;color:var(--ink2)}
@@ -434,8 +435,33 @@ const PER_DAY=3, POLL_MS=30000;
 const PLAN=['02:কুইজ,প্রোমো,রিসোর্স','03:টিপস,প্রোমো,ডেইলি এক্সাম','04:কুইজ,টেস্টিমোনিয়াল,হিউমার','05:টিপস,প্রোমো,নিউজ','06:কুইজ,অভিভাবক,ডেইলি এক্সাম','07:টিপস,প্রোমো,হিউমার','08:কুইজ,প্রোমো,রিসোর্স','09:টিপস,কনটেস্ট,ডেইলি এক্সাম','10:কুইজ,প্রোমো,মোটিভেশন','11:টিপস,টেস্টিমোনিয়াল,হিউমার','12:হিউমার,প্রোমো,রিসোর্স','13:টিপস,প্রোমো,ডেইলি এক্সাম','14:দিবস,কুইজ,প্রোমো|শহীদ বুদ্ধিজীবী দিবস','15:টিপস,প্রোমো,হিউমার','16:দিবস,কুইজ,মোটিভেশন|বিজয় দিবস','17:টিপস,প্রোমো,ডেইলি এক্সাম','18:কুইজ,টেস্টিমোনিয়াল,হিউমার','19:টিপস,প্রোমো,নিউজ','20:কুইজ,অভিভাবক,রিসোর্স','21:টিপস,প্রোমো,টিজার','22:কুইজ,প্রোমো,টিজার','23:টিপস,টিজার,ডেইলি এক্সাম','24:অফার,প্রোমো,হিউমার','25:টিপস,টেস্টিমোনিয়াল,মোটিভেশন','26:প্রোমো,অফার,রিসোর্স','27:টিপস,প্রোমো,ডেইলি এক্সাম','28:রিসোর্স,প্রোমো,হিউমার','29:টিপস,অফার,মোটিভেশন','30:কনটেস্ট,প্রোমো,ডেইলি এক্সাম','31:মোটিভেশন,অফার,টেস্টিমোনিয়াল'];
 const FMT={"প্রোমো": "রিল · স্ক্রিন-রেকর্ড", "টিপস": "রিল · টকিং-হেড", "কুইজ": "স্কয়ার ইমেজ", "হিউমার": "রিল · স্কিট", "ডেইলি এক্সাম": "ইমেজ · টেমপ্লেট কার্ড", "রিসোর্স": "ইমেজ কার্ড", "টেস্টিমোনিয়াল": "ভিডিও", "মোটিভেশন": "রিল · গল্প", "অফার": "ইমেজ · ব্যানার", "টিজার": "ছোট ভিডিও", "কনটেস্ট": "ইমেজ কার্ড", "নিউজ": "ইমেজ · তথ্য কার্ড", "অভিভাবক": "ইমেজ কার্ড", "দিবস": "ইমেজ · পোস্টার"};
 const CATS=['প্রোমো','টিপস','কুইজ','হিউমার','ডেইলি এক্সাম','রিসোর্স','টেস্টিমোনিয়াল','মোটিভেশন','অফার','টিজার','কনটেস্ট','নিউজ','অভিভাবক','দিবস'];
-const PLAN_MAP=(()=>{const m={};PLAN.forEach(d=>{const [head,occ]=d.split('|'),[dd,cats]=head.split(':');m['2026-12-'+dd]={cats:cats.split(','),occ:occ||''}});return m})();
-function planOf(ds,n){if(CUR_PLAT!=='etp')return null;const d=PLAN_MAP[ds];if(!d||!d.cats[n-1])return null;const c=d.cats[n-1];return {cat:c,fmt:FMT[c]||'',occ:d.occ}}
+const AA_PLAN=['01:দিবস,Information,কুইজ|বিজয়ের মাসের শুরু','02:মোশন রিল,নিউজ','03:টিপস,মেডিকেল,নিউজ','04:মোটিভেশন,পোল,নিউজ|মেডিকেল ভর্তি পরীক্ষা','05:অ্যানিমেশন,নিউজ|ঢাবি IBA ও অ্যাভিয়েশন পরীক্ষা','06:মোশন রিল,নিউজ','07:পাজল,জানো কি?,কুইজ','08:প্রোমো,ফিচার,কুইজ','09:দিবস,Information,নিউজ|বেগম রোকেয়া দিবস','10:মোশন রিল,নিউজ','11:ঢাকা ভার্সিটি,টিপস,নিউজ','12:অ্যানিমেশন,নিউজ|ঢাবি বিজ্ঞান (ক) ইউনিট পরীক্ষা','13:জানো কি?,প্রোমো,কুইজ','14:মোশন রিল,নিউজ|শহীদ বুদ্ধিজীবী দিবস','15:পোল,টিপস,কুইজ','16:দিবস,খুলনা ভার্সিটি,নিউজ|বিজয় দিবস','17:মোশন রিল,নিউজ|খুলনা বিশ্ববিদ্যালয় পরীক্ষা','18:Information,হিউমার,নিউজ','19:অ্যানিমেশন,নিউজ|ঢাবি (খ) ও MIST পরীক্ষা','20:প্রোমো,জাহাঙ্গীরনগর ভার্সিটি,কুইজ','21:মোশন রিল,নিউজ','22:রাজশাহী ভার্সিটি,পাজল,নিউজ|ঢাবি চারুকলা পরীক্ষা','23:মোশন রিল,নিউজ','24:চট্টগ্রাম ভার্সিটি,জানো কি?,কুইজ','25:দিবস,ঢাকা ভার্সিটি,নিউজ|বড়দিন','26:অ্যানিমেশন,নিউজ|ঢাবি ব্যবসায় (গ) ইউনিট পরীক্ষা','27:মোশন রিল,নিউজ','28:প্রোমো,বুয়েট,কুইজ','29:জগন্নাথ ভার্সিটি,Information,নিউজ','30:মোশন রিল,নিউজ','31:মোটিভেশন,গুচ্ছ ভার্সিটি,কুইজ|বছরের শেষ দিন'];
+const AA_FMT={"নিউজ":"ইমেজ · নিউজ কার্ড","Information":"ইমেজ · তথ্য কার্ড","ঢাকা ভার্সিটি":"ক্যারোসেল · ভার্সিটি পরিচিতি","জাহাঙ্গীরনগর ভার্সিটি":"ক্যারোসেল · ভার্সিটি পরিচিতি","রাজশাহী ভার্সিটি":"ক্যারোসেল · ভার্সিটি পরিচিতি","চট্টগ্রাম ভার্সিটি":"ক্যারোসেল · ভার্সিটি পরিচিতি","খুলনা ভার্সিটি":"ক্যারোসেল · ভার্সিটি পরিচিতি","জগন্নাথ ভার্সিটি":"ক্যারোসেল · ভার্সিটি পরিচিতি","বুয়েট":"ক্যারোসেল · ভার্সিটি পরিচিতি","মেডিকেল":"ক্যারোসেল · ভার্সিটি পরিচিতি","গুচ্ছ ভার্সিটি":"ক্যারোসেল · ভার্সিটি পরিচিতি","কুইজ":"স্কয়ার ইমেজ","টিপস":"ইমেজ · পাঞ্চলাইন + গল্পের ক্যাপশন","প্রোমো":"ইমেজ · প্রাইস কার্ড","ফিচার":"ইমেজ · ফোন মকআপ","দিবস":"ইমেজ · পোস্টার","ভ্যালু":"ক্যারোসেল (৩–৫ স্লাইড)","হিউমার":"ইমেজ · মিম","মোটিভেশন":"ইমেজ · কোট","পোল":"ইমেজ · রিঅ্যাকশন পোল","পাজল":"ইমেজ · পাজল কার্ড","জানো কি?":"ইমেজ · ফ্যাক্ট কার্ড","মোশন রিল":"মোশন রিল (১০–১৫ সেকেন্ড)","অ্যানিমেশন":"অ্যানিমেশন ভিডিও (১–২ মিনিট)"};
+const AA_CATS=Object.keys(AA_FMT);
+const AA_COMP=[
+ [/ভার্সিটি|বুয়েট|মেডিকেল|গুচ্ছ/,'Chorcha-র ঢাবি ভর্তি ইউনিটের তথ্য কার্ড। Live MCQ-এর "তথ্য সমাহার" সিরিজের মতো একই ডিজাইনে প্রতিটা ভার্সিটির আলাদা কার্ড',['Chorcha','Live MCQ']],
+ [/Information|তথ্য/,'Live MCQ-এর রুটিন আর পরীক্ষার তারিখের পোস্ট: তারিখ, কী করতে হবে, কোথায় পাবেন, এক নজরে',['Live MCQ']],
+ [/প্রোমো|অফার/,'Live MCQ-এর Winter Sale: আগের দাম কেটে নতুন দাম, কত টাকা সাশ্রয়, আর "অফার শেষ ১৩ ডিসেম্বর" কাউন্টডাউন। Shikho-র "অ্যাপে আসলেই ৩ দিন ফ্রি"',['Live MCQ','Shikho']],
+ [/ফিচার/,'Live MCQ-এর প্যাকেজ পোস্টে প্রতিটা ফিচার (Compass, স্মার্টসার্চ, কুইজ মাস্টার) এক লাইনে বুলেট করা। Banglalink-এর "মুক্ত" অ্যাপ রিল',['Live MCQ','Banglalink']],
+ [/কুইজ|পাজল/,'Live MCQ-এর Award Mania: মাসজুড়ে ডেইলি কুইজ, নিয়মিত অংশ নিলে পুরস্কার। Nagad: "উত্তর দেখুন প্রথম কমেন্টে"',['Live MCQ','Nagad']],
+ [/নিউজ/,'Live MCQ-এর রুটিন আর পরীক্ষার তারিখের পোস্ট, Chorcha-র ঢাবি ভর্তি ইউনিটের তথ্য কার্ড',['Live MCQ','Chorcha']],
+ [/জানো|ভ্যালু/,'Live MCQ-এর "তথ্য সমাহার" অ্যালবাম সিরিজ (যেমন জেলা পরিচিতি): একই ডিজাইনে ধারাবাহিক তথ্য কার্ড',['Live MCQ']],
+ [/টিপস/,'10 Minute School: "পরীক্ষায় দ্রুত লেখার ৪টি কৌশল", "তুমি কত নম্বর ভুলটা করো?"',['10 Minute School']],
+ [/হিউমার|মিম/,'Chorcha-র Cheero ও GTA পোস্ট, 10MS-এর শিক্ষকদের স্কিট',['Chorcha','10 Minute School']],
+ [/মোটিভেশন/,'Chorcha-র "It\'s Okay" সিরিজ। Live MCQ-এর "পাস-ফেল না ভেবে পরীক্ষা দিন" ধরনের লেখা',['Chorcha','Live MCQ']],
+ [/পোল/,'পরীক্ষার পরে "প্রশ্ন কেমন হলো?" রিঅ্যাকশন পোল, Chorcha-র ভর্তি পরীক্ষার পোস্টের মতো',['Chorcha']],
+ [/মোশন/,'Grameenphone MyGP আর Robi-র অ্যাপ অ্যাড (Meta Ad Library), Pathao-র "ভাড়া নিয়ে কাহিনীর দিন শেষ" হুক',['Grameenphone','Pathao']],
+ [/অ্যানিমেশন/,'Shikho-র অ্যাপ অ্যাড, YouTube-এ TED-Ed আর Kurzgesagt-এর অ্যানিমেশন স্টাইল',['Shikho','TED-Ed','Kurzgesagt']],
+ [/দিবস/,'Grameenphone-এর দিবসের পোস্ট',['Grameenphone']],
+];
+const AA_TOPIC={"01": ["স্বাগতম বিজয়ের মাস", "ডিসেম্বরের এডমিশন ক্যালেন্ডার এক নজরে", "মুক্তিযুদ্ধ (কয়টি সেক্টর?)"], "02": ["২০১৫–২০২৬, সব ভার্সিটির প্রশ্ন এক অ্যাপে"], "03": ["MCQ-র \"২-পাস\" নিয়ম", "কাল পরীক্ষা, শেষ মুহূর্তের চেকলিস্ট"], "04": ["মেডিকেল পরীক্ষার্থীদের শুভকামনা", "আজকের মেডিকেল প্রশ্ন কেমন হলো?"], "05": ["আন্দাজে দাগাবে, নাকি খালি রাখবে?"], "06": ["\"আবেদনের শেষ তারিখ কবে?\" এডমিশন ক্যালেন্ডার"], "07": ["২, ৬, ১২, ২০, ৩০, ?", "অক্টোপাসের রক্ত নীল", "জীববিজ্ঞান (দীর্ঘতম অস্থি)"], "08": ["HSC 26 Admission Excellence Program", "এলিজিবিলিটি চেক", "ইংরেজি (synonym)"], "09": ["বেগম রোকেয়া দিবস", "আবেদনের আগে ৫টি জিনিস মিলিয়ে নাও"], "10": ["\"কত খরচ?\" দামের রিভিল, শুরু ৳২৪০ থেকে"], "11": ["কাল ক ইউনিট: মান বণ্টন, সময় আর কী নিয়ে যাবে", "ম্যাথে সূত্র মুখস্থ নয়, সূত্রের মানে বোঝো"], "12": ["রাফির ৯০ দিনের ভর্তিযুদ্ধ"], "13": ["শুক্র গ্রহের দিন বছরের চেয়েও লম্বা", "সেকেন্ড টাইমারদের Admission Sure", "রসায়ন (তড়িৎ ঋণাত্মকতা)"], "14": ["শহীদ বুদ্ধিজীবী দিবসে শ্রদ্ধা"], "15": ["কোন সাবজেক্টে সবচেয়ে ভয়?", "১-৩-৭ রিভিশন নিয়ম", "১৬ ডিসেম্বর কোথায় আত্মসমর্পণ?"], "16": ["মহান বিজয় দিবস", "কাল থেকে পরীক্ষা: ইউনিট, সময় আর কেন্দ্র"], "17": ["তোমার সব ভুল প্রশ্ন এক জায়গায় (\"Mistakes\")"], "18": ["ঢাবি (খ) ও MIST-এর প্রবেশপত্র আর আসন বিন্যাস কোথায় পাবে", "\"পরীক্ষার আগের রাতের আমি\" মিম"], "19": ["পরীক্ষার হলে প্রথম ১০ মিনিট কী করবে"], "20": ["মডেল টেস্ট আর সাবজেক্ট ফাইনাল এক প্ল্যানে", "ইউনিট, আসন আর প্রশ্নের ধরন", "পদার্থবিজ্ঞান"], "21": ["GPA দিয়ে কোথায় আবেদন করা যাবে, ৩ স্টেপে"], "22": ["ইউনিট, আসন আর প্রশ্নের ধরন", "যুক্তির ধাঁধা"], "23": ["সাবজেক্ট রিভিউ ফিচার"], "24": ["ইউনিট, আসন আর প্রশ্নের ধরন", "সূর্যের আলো পৃথিবীতে আসতে লাগে প্রায় ৮ মিনিট ২০ সেকেন্ড", "সাধারণ জ্ঞান"], "25": ["শুভ বড়দিন", "কাল গ ইউনিট, প্রস্তুতির শেষ চেকলিস্ট"], "26": ["পরীক্ষা খারাপ হলে পরের পরীক্ষার প্রস্তুতি"], "27": ["জানুয়ারিতে কোন পরীক্ষা কবে (এডমিশন ক্যালেন্ডার)"], "28": ["HSC 26 প্ল্যান, বিভাগভিত্তিক দাম", "ভর্তি পরীক্ষার ধরন আর প্রস্তুতি", "উচ্চতর গণিত"], "29": ["ইউনিট, আসন আর প্রশ্নের ধরন", "জানুয়ারির ভর্তি পরীক্ষার তারিখ এক নজরে"], "30": ["২০২৬ সালে আমাদের রিক্যাপ"], "31": ["নতুন বছরে নতুন শুরু", "গুচ্ছ (GST) পরিচিতি", "বাংলা"]};
+function mkMap(L){const m={};L.forEach(d=>{const [head,occ]=d.split('|'),[dd,cats]=head.split(':');m['2026-12-'+dd]={cats:cats.split(','),occ:occ||''}});return m}
+const PLAN_MAP=mkMap(PLAN),AA_MAP=mkMap(AA_PLAN);
+// কোন প্ল্যাটফর্মের প্ল্যান: E-Test Paper, Admission Assistant, নাকি কোনোটাই না
+function prof(){if(CUR_PLAT==='etp')return 'etp';return /admission/i.test(platName())?'aa':''}
+function curCats(){return prof()==='aa'?AA_CATS:CATS}
+function curFmt(){return prof()==='aa'?AA_FMT:FMT}
+function planOf(ds,n){const k=prof();if(!k)return null;const d=(k==='aa'?AA_MAP:PLAN_MAP)[ds];if(!d||!d.cats[n-1])return null;const c=d.cats[n-1],tp=k==='aa'&&ds.slice(0,8)==='2026-12-'?((AA_TOPIC[ds.slice(8)]||[])[n-1]||''):'';return {cat:c,fmt:curFmt()[c]||'',occ:d.occ,topic:tp}}
 // বর্তমান প্ল্যাটফর্ম (প্রোডাক্ট), প্রত্যেকটার নিজের Google Sheet
 let CUR_PLAT=lsGet('cc-plat')||'etp';
 const API_URL='https://script.google.com/macros/s/AKfycby8OmaUPZgUQ38bjKdIfUnlXgURSqAxCOEpcuyPDwWGR7okgJ9fMm5uSXWkPa6IE3XRZw/exec';
@@ -492,7 +518,7 @@ const api=(function(){
 })();
 
 /* ---------- প্রতিযোগীর রেফারেন্স (আইডিয়া): ক্যাটাগরি অনুযায়ী, ডিসেম্বর কনটেন্ট প্ল্যান ডক থেকে ---------- */
-const PG={'10 Minute School':'https://www.facebook.com/10minuteschool','Chorcha':'https://www.facebook.com/chorcha.net','Shikho':'https://www.facebook.com/shikho.bangladesh','Nagad':'https://www.facebook.com/MyNagad','bKash':'https://www.facebook.com/bkashlimited','Banglalink':'https://www.facebook.com/banglalinkdigital','Grameenphone':'https://www.facebook.com/Grameenphone'};
+const PG={'10 Minute School':'https://www.facebook.com/10minuteschool','Chorcha':'https://www.facebook.com/chorcha.net','Shikho':'https://www.facebook.com/shikho.bangladesh','Nagad':'https://www.facebook.com/MyNagad','bKash':'https://www.facebook.com/bkashlimited','Banglalink':'https://www.facebook.com/banglalinkdigital','Grameenphone':'https://www.facebook.com/Grameenphone','Live MCQ':'https://www.facebook.com/livemcq','Pathao':'https://www.facebook.com/pathao','TED-Ed':'https://www.youtube.com/@TEDEd','Kurzgesagt':'https://www.youtube.com/@kurzgesagt'};
 const COMP=[
  [/প্রোমো|ফিচার/,'Banglalink-এর "মুক্ত" অ্যাপ রিল, Nagad-এর বায়োমেট্রিক লগ-ইন ভিডিও, Shikho-র EduTab রিল',['Banglalink','Nagad','Shikho']],
  [/টিপস/,'10 Minute School: "পরীক্ষায় দ্রুত লেখার ৪টি কৌশল", "তুমি কত নম্বর ভুলটা করো?"',['10 Minute School']],
@@ -509,7 +535,7 @@ const COMP=[
  [/অভিভাবক/,'Shikho: "প্রিয় অভিভাবক! কিছু কথা আপনার জন্য", 10MS-এর বৃত্তি পোস্ট',['Shikho','10 Minute School']],
  [/দিবস/,'Grameenphone-এর দিবসের পোস্ট',['Grameenphone']],
 ];
-function compRef(cat){const c=String(cat||'').trim();if(!c||CUR_PLAT!=='etp')return null;const m=COMP.find(x=>x[0].test(c));if(!m)return null;
+function compRef(cat){const c=String(cat||'').trim(),k=prof();if(!c||!k)return null;const m=(k==='aa'?AA_COMP:COMP).find(x=>x[0].test(c));if(!m)return null;
   return h('div',{class:'comp'},h('div',{class:'ic'},'💡'),h('div',{class:'cb'},h('div',{class:'cl'},'প্রতিযোগীর রেফারেন্স (আইডিয়া)'),h('div',{class:'ct'},m[1]),
     h('div',{class:'cp'},m[2].map(n=>h('a',{href:PG[n],target:'_blank',rel:'noopener noreferrer'},n+' ↗')))))}
 
@@ -728,13 +754,13 @@ function emptySlot(ds,n){
   const b=h('button',{class:'addbtn',type:'button',onclick:async()=>{
     b.disabled=true;b.textContent='যোগ হচ্ছে…';
     const pl=planOf(ds,n);
-    const data={date:ds,slot:n,title:'',status:'idea',category:pl?pl.cat:'',format:pl?pl.fmt:'',ctype:'',occasion:pl?pl.occ:'',platform:lsGet('cc-platform')||'FB + IG',audience:lsGet('cc-aud')||'SSC ও HSC শিক্ষার্থী',assignee:S.me};
+    const data={date:ds,slot:n,title:pl&&pl.topic||'',status:'idea',category:pl?pl.cat:'',format:pl?pl.fmt:'',ctype:'',occasion:pl?pl.occ:'',platform:lsGet('cc-platform')||'FB + IG',audience:lsGet('cc-aud')||'SSC ও HSC শিক্ষার্থী',assignee:S.me};
     const r=await write({call:()=>api.addPost(data)});
     if(r&&r.id){S.posts.push(Object.assign({id:r.id,createdAt:Date.now(),updatedAt:r.updatedAt||Date.now(),visual:'',caption:'',contentName:'',notes:'',ref:'',output:'',uploadDate:''},data));S.focusNew=r.id;render()}
     else{b.disabled=false;b.textContent=lbl}}},'');
   const pl=planOf(ds,n),lbl='＋ '+(pl?pl.cat+' পোস্ট':'পোস্ট '+bn(n))+' যোগ করুন';b.textContent=lbl;
   return h('div',{class:'slot'+(pl?' planned':''),'data-slot':n},h('div',{style:'font-family:var(--num);font-size:12px;letter-spacing:.12em'},'POST '+n+' · খালি'),
-    pl?h('div',{class:'plan'},h('span',{class:'pk'},'পরিকল্পনা'),h('span',{class:'pc'},pl.cat),pl.fmt?h('span',{class:'pf'},pl.fmt):null):null,b)}
+    pl?h('div',{class:'plan'},h('span',{class:'pk'},'পরিকল্পনা'),h('span',{class:'pc'},pl.cat),pl.topic?h('span',{class:'pt'},pl.topic):null,pl.fmt?h('span',{class:'pf'},pl.fmt):null):null,b)}
 
 /* একটা পোস্ট কার্ড: প্রতিটা ঘর সরাসরি এডিট করা যায়, বদলালে শুধু সেই ঘর শিটে যায় */
 function card(p,i){
@@ -778,12 +804,12 @@ function card(p,i){
   ['img','fb'].forEach(k=>{const id=p.id+':'+k;if(!S.foldSeen.has(id)){S.foldSeen.add(id);if(lsGet('cc-fold-'+k)==='0')S.shut.add(id)}});
   const plc=planOf(p.date,p.slot);
   // ক্যাটাগরি: ড্রপডাউন থেকে বাছাই। বদলালে ফরম্যাট ফাঁকা বা আগের ক্যাটাগরির হলে নতুনটার ফরম্যাট বসে
-  const cur=p.category||'',catList=CATS.indexOf(cur)<0&&cur?[cur].concat(CATS):CATS;
+  const cur=p.category||'',CL=curCats(),FM=curFmt(),catList=CL.indexOf(cur)<0&&cur?[cur].concat(CL):CL;
   const cat=h('select',{class:'cat'+(cur?'':' empty'),'aria-label':'ক্যাটাগরি'},
     h('option',{value:''},plc?'পরিকল্পনা: '+plc.cat:'ক্যাটাগরি বাছুন'),catList.map(c=>h('option',{value:c},c)));
   cat.value=cur;
   cat.addEventListener('change',()=>{const v=cat.value;if(v===cur)return;const patch={category:v};
-    if(v&&FMT[v]&&(!p.format||p.format===FMT[cur]))patch.format=FMT[v];save(patch)});
+    if(v&&FM[v]&&(!p.format||p.format===FM[cur]))patch.format=FM[v];save(patch)});
   const dno=designNo(p),code=designCode(p);
   const ctsel=h('select',{class:'ctsel'+(ctypeOf(p)?'':' empty'),title:'কনটেন্ট টাইপ বাছুন','aria-label':'কনটেন্ট টাইপ'},h('option',{value:''},'টাইপ'),Object.keys(CTYPES).map(k=>h('option',{value:k},CTYPE_LABEL[k])));
   ctsel.value=ctypeOf(p);ctsel.addEventListener('change',()=>save({ctype:ctsel.value}));

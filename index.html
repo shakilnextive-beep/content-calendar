@@ -596,7 +596,12 @@ const CTYPES={SMP:'SMP',Reel:'Reel',Motion:'M'};
 const CTYPE_LABEL={SMP:'SMP',Reel:'Reels',Motion:'Motion'};
 function platPrefix(){if(CUR_PLAT==='etp')return 'ETP';const n=platName().trim().split(/\s+/).map(w=>w[0]||'').join('').toUpperCase().replace(/[^A-Z0-9]/g,'');return n||'P'}
 function ctypeOf(p){return CTYPES[p.ctype]?p.ctype:''}
-function designNo(p){const ym=p.date.slice(0,7);const list=S.posts.filter(x=>x.date&&x.date.slice(0,7)===ym).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:((a.slot||0)-(b.slot||0))||((a.createdAt||0)-(b.createdAt||0)));return list.findIndex(x=>x.id===p.id)+1}
+// নাম্বার তারিখ থেকে আসে: ১ তারিখে ১-৩, ২ তারিখে ৪-৬… (আগের দিনে পোস্ট না থাকলেও)। অতিরিক্ত পোস্ট মাসের শেষ নাম্বারের পরে ক্রমে বসে
+function designNo(p){const [y,m,d]=p.date.split('-').map(Number),sl=+p.slot||0;
+  if(sl>=1&&sl<=PER_DAY)return (d-1)*PER_DAY+sl;
+  const ym=p.date.slice(0,7),last=new Date(y,m,0).getDate()*PER_DAY;
+  const ex=S.posts.filter(x=>x.date&&x.date.slice(0,7)===ym&&!((+x.slot||0)>=1&&(+x.slot||0)<=PER_DAY)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:((+a.slot||0)-(+b.slot||0))||((a.createdAt||0)-(b.createdAt||0)));
+  return last+ex.findIndex(x=>x.id===p.id)+1}
 function designCode(p){const t=ctypeOf(p);return platPrefix()+' '+(t?CTYPES[t]+' ':'')+designNo(p)}
 
 /* ---------- প্ল্যাটফর্ম ---------- */

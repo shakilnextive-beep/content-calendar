@@ -174,7 +174,8 @@ button{cursor:pointer}
 .ibtn{border:1px solid var(--line);background:var(--card);border-radius:8px;width:28px;height:26px;display:grid;place-items:center;font-size:13px;cursor:pointer;filter:grayscale(1);opacity:.75}
 .ibtn:hover,.ibtn.has{filter:none;opacity:1;border-color:#F3D27A}
 .ibtn.has{background:#FFF7DB}
-.cmeta select.ctype{font-weight:600;color:var(--ink2)}
+.pno .ctsel{appearance:none;-webkit-appearance:none;border:1px solid #D9DAFB;background:#F1F1FE url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%234B4BD6' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 6px center;border-radius:6px;padding:1px 20px 1px 7px;margin-left:6px;font-family:var(--num);font-size:11.5px;font-weight:700;color:var(--brand-d);cursor:pointer;vertical-align:1px}
+.pno .ctsel.empty{color:#B45309;background-color:#FFF7DB;border-color:#F3D27A}
 .pnote{margin:10px 16px 0;background:#FFF7DB;border:1px solid #F3D27A;border-radius:10px;padding:6px 10px}
 .pnote span{font-size:11.5px;font-weight:700;color:#7A5200}
 .pnote .in{background:transparent;font-size:13.5px;min-height:38px;padding:2px 0}
@@ -554,12 +555,11 @@ function niceDate(ds){const [y,m,d]=ds.split('-').map(Number);return bn(d)+' '+M
 /* ---------- ডিজাইন নাম্বার: মাসের শুরু থেকে তারিখের ক্রমে ১, ২, ৩… (প্রতিটা প্ল্যাটফর্মে আলাদা) ---------- */
 const WA_ICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>';
 const CTYPES={SMP:'SMP',Reel:'Reel',Motion:'M'};
-const CTYPE_LABEL={SMP:'পোস্ট',Reel:'রিল',Motion:'মোশন'};
+const CTYPE_LABEL={SMP:'SMP',Reel:'Reels',Motion:'Motion'};
 function platPrefix(){if(CUR_PLAT==='etp')return 'ETP';const n=platName().trim().split(/\s+/).map(w=>w[0]||'').join('').toUpperCase().replace(/[^A-Z0-9]/g,'');return n||'P'}
-function guessType(f){f=String(f||'').toLowerCase();if(/মোশন|motion/.test(f))return 'Motion';if(/রিল|reel|ভিডিও|video/.test(f))return 'Reel';return 'SMP'}
-function ctypeOf(p){return CTYPES[p.ctype]?p.ctype:guessType(p.format)}
+function ctypeOf(p){return CTYPES[p.ctype]?p.ctype:''}
 function designNo(p){const ym=p.date.slice(0,7);const list=S.posts.filter(x=>x.date&&x.date.slice(0,7)===ym).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:((a.slot||0)-(b.slot||0))||((a.createdAt||0)-(b.createdAt||0)));return list.findIndex(x=>x.id===p.id)+1}
-function designCode(p){return platPrefix()+' '+CTYPES[ctypeOf(p)]+' '+designNo(p)}
+function designCode(p){const t=ctypeOf(p);return platPrefix()+' '+(t?CTYPES[t]+' ':'')+designNo(p)}
 
 /* ---------- প্ল্যাটফর্ম ---------- */
 const PCOL=['#5B5BF0','#10B981','#F59E0B','#EF4444','#06B6D4','#A855F7','#EC4899','#84CC16'];
@@ -705,7 +705,7 @@ function extraSlot(ds,list){
   const n=Math.max(PER_DAY,...list.map(p=>p.slot||0))+1;
   const b=h('button',{class:'xbtn',type:'button',onclick:async()=>{
     b.disabled=true;b.textContent='যোগ হচ্ছে…';
-    const data={date:ds,slot:n,title:'',status:'idea',category:'',format:'',ctype:'SMP',occasion:'',platform:lsGet('cc-platform')||'FB + IG',audience:lsGet('cc-aud')||'SSC ও HSC শিক্ষার্থী',assignee:S.me};
+    const data={date:ds,slot:n,title:'',status:'idea',category:'',format:'',ctype:'',occasion:'',platform:lsGet('cc-platform')||'FB + IG',audience:lsGet('cc-aud')||'SSC ও HSC শিক্ষার্থী',assignee:S.me};
     const r=await write({call:()=>api.addPost(data)});
     if(r&&r.id){S.posts.push(Object.assign({id:r.id,createdAt:Date.now(),updatedAt:r.updatedAt||Date.now(),visual:'',caption:'',contentName:'',notes:'',ref:'',output:'',uploadDate:''},data));S.focusNew=r.id;render()}
     else{b.disabled=false;b.textContent='＋ অতিরিক্ত পোস্ট (ইমার্জেন্সি)'}}},'＋ অতিরিক্ত পোস্ট (ইমার্জেন্সি)');
@@ -728,7 +728,7 @@ function emptySlot(ds,n){
   const b=h('button',{class:'addbtn',type:'button',onclick:async()=>{
     b.disabled=true;b.textContent='যোগ হচ্ছে…';
     const pl=planOf(ds,n);
-    const data={date:ds,slot:n,title:'',status:'idea',category:pl?pl.cat:'',format:pl?pl.fmt:'',ctype:guessType(pl?pl.fmt:''),occasion:pl?pl.occ:'',platform:lsGet('cc-platform')||'FB + IG',audience:lsGet('cc-aud')||'SSC ও HSC শিক্ষার্থী',assignee:S.me};
+    const data={date:ds,slot:n,title:'',status:'idea',category:pl?pl.cat:'',format:pl?pl.fmt:'',ctype:'',occasion:pl?pl.occ:'',platform:lsGet('cc-platform')||'FB + IG',audience:lsGet('cc-aud')||'SSC ও HSC শিক্ষার্থী',assignee:S.me};
     const r=await write({call:()=>api.addPost(data)});
     if(r&&r.id){S.posts.push(Object.assign({id:r.id,createdAt:Date.now(),updatedAt:r.updatedAt||Date.now(),visual:'',caption:'',contentName:'',notes:'',ref:'',output:'',uploadDate:''},data));S.focusNew=r.id;render()}
     else{b.disabled=false;b.textContent=lbl}}},'');
@@ -785,18 +785,18 @@ function card(p,i){
   cat.addEventListener('change',()=>{const v=cat.value;if(v===cur)return;const patch={category:v};
     if(v&&FMT[v]&&(!p.format||p.format===FMT[cur]))patch.format=FMT[v];save(patch)});
   const dno=designNo(p),code=designCode(p);
-  const ctsel=h('select',{class:'in ctype','aria-label':'কনটেন্ট টাইপ'},Object.keys(CTYPES).map(k=>h('option',{value:k},CTYPE_LABEL[k]+' ('+CTYPES[k]+')')));
+  const ctsel=h('select',{class:'ctsel'+(ctypeOf(p)?'':' empty'),title:'কনটেন্ট টাইপ বাছুন','aria-label':'কনটেন্ট টাইপ'},h('option',{value:''},'টাইপ'),Object.keys(CTYPES).map(k=>h('option',{value:k},CTYPE_LABEL[k])));
   ctsel.value=ctypeOf(p);ctsel.addEventListener('change',()=>save({ctype:ctsel.value}));
   return h('article',{class:'card','data-id':p.id},
     h('div',{class:'ctop'},
       h('div',{class:'pno'},h('div',{class:'n'},String(dno)),h('div',null,
-        h('button',{type:'button',class:'code',title:'ডিজাইন নাম্বার কপি করুন',onclick:()=>copyText(code,'“'+code+'” কপি হয়েছে')},code),
+        h('button',{type:'button',class:'code',title:'ডিজাইন নাম্বার কপি করুন',onclick:()=>copyText(code,'“'+code+'” কপি হয়েছে')},code),ctsel,
         h('div',{class:'d'},WD_EN[wd]+', '+MONTHS_EN[m-1].slice(0,3)+' '+d+(p.slot>PER_DAY?' · অতিরিক্ত':'')))),
       h('div',{class:'cmeta'},
         h('div',{class:'icons'},
           h('button',{type:'button',class:'ibtn'+(p.notes?' has':''),title:'নোট','aria-label':'নোট',onclick:()=>{S.noteOpen.has(p.id)?S.noteOpen.delete(p.id):S.noteOpen.add(p.id);renderDay();if(S.noteOpen.has(p.id)){const el=document.querySelector('[data-id="'+p.id+'"] .pnote textarea');if(el)el.focus()}}},'📝'),
           h('button',{type:'button',class:'ibtn',title:'ইতিহাস: কখন কী বদলেছে','aria-label':'ইতিহাস',onclick:()=>openHistory(p,code)},'🕘')),
-        ctsel,sel('platform',plat,'in','প্ল্যাটফর্ম'),txt('format','','ফরম্যাট, যেমন Carousel (5)',false,'ফরম্যাট'))),
+        sel('platform',plat,'in','প্ল্যাটফর্ম'),txt('format','','ফরম্যাট, যেমন Carousel (5)',false,'ফরম্যাট'))),
     (p.notes||S.noteOpen.has(p.id))?h('div',{class:'pnote'},h('span',null,'📝 নোট'),txt('notes','','এই পোস্টের জন্য নোট লিখুন…',true,'নোট')):null,
     h('div',{class:'cbody'},
       h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;align-items:center'},cat,isLate(p,t)?h('span',{class:'late'},'তারিখ পেরিয়েছে'):null),

@@ -318,6 +318,7 @@ select.cat:focus{outline:2px solid var(--brand);outline-offset:1px}
 .del:hover{border-color:var(--red)}
 .confirm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--red-soft);border-radius:10px;padding:8px 10px;font-size:13.5px}
 .confirm button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13px}
+.ctopconf{margin:0 16px 10px}.ibtn.delx:hover{filter:none;opacity:1;border-color:var(--red)}
 .confirm .yes{color:#fff;background:var(--red);border-color:var(--red)}
 .slot .plan{display:flex;flex-direction:column;align-items:center;gap:4px}
 .slot .plan .pt{font-size:13.5px;color:var(--ink2);text-align:center;max-width:300px;line-height:1.45}
@@ -939,8 +940,12 @@ function card(p,i){
         h('div',{class:'icons'},
           h('button',{type:'button',class:'ibtn'+(userNotes(p)?' has':''),title:'নোট','aria-label':'নোট',onclick:()=>{S.noteOpen.has(p.id)?S.noteOpen.delete(p.id):S.noteOpen.add(p.id);renderDay();if(S.noteOpen.has(p.id)){const el=document.querySelector('[data-id="'+p.id+'"] .pnote textarea');if(el)el.focus()}}},'📝'),
           h('button',{type:'button',class:'ibtn',title:'ইতিহাস: কখন কী বদলেছে','aria-label':'ইতিহাস',onclick:()=>openHistory(p,code)},'🕘'),
+          h('button',{type:'button',class:'ibtn delx',title:'কার্ড মুছে ফেলুন','aria-label':'কার্ড মুছে ফেলুন',onclick:()=>{S.confirmDel=p.id;renderDay()}},'🗑'),
           xTarget()?h('button',{type:'button',class:'ibtn xc',title:xTarget().name+'-এ কপি করুন (ছবির কনটেন্ট বদলে)','aria-label':xTarget().name+'-এ কপি করুন',onclick:()=>openCopy(p,code)},'⇄ '+xShort(xTarget())+'-তে কপি'):null),
         sel('platform',plat,'in','প্ল্যাটফর্ম'),txt('format','','ফরম্যাট, যেমন Carousel (5)',false,'ফরম্যাট'))),
+    S.confirmDel===p.id?h('div',{class:'confirm ctopconf'},h('span',null,'এই কার্ড মুছবেন? Google Sheet থেকেও মুছে যাবে।'),
+      h('button',{class:'yes',type:'button',onclick:async()=>{S.confirmDel=null;const r=await write({call:()=>api.deletePost(p.id),apply:()=>{S.posts=S.posts.filter(x=>x.id!==p.id)}});if(r)toast('কার্ড মুছে ফেলা হয়েছে')}},'হ্যাঁ, মুছুন'),
+      h('button',{type:'button',onclick:()=>{S.confirmDel=null;renderDay()}},'না')):null,
     (userNotes(p)||S.noteOpen.has(p.id))?h('div',{class:'pnote'},h('span',null,'📝 নোট'),txt('notes','','এই পোস্টের জন্য নোট লিখুন…',true,'নোট')):null,
     h('div',{class:'cbody'},
       h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;align-items:center'},cat,isLate(p,t)?h('span',{class:'late'},'তারিখ পেরিয়েছে'):null),
@@ -955,11 +960,7 @@ function card(p,i){
       h('label',null,'অডিয়েন্স',txt('audience','','যেমন: SSC ও HSC শিক্ষার্থী',false,'অডিয়েন্স')),
       h('label',null,'দিবস',txt('occasion','','যেমন: বিজয় দিবস',false,'দিবস')),
       p.uploadDate?h('label',{class:'w'},'আপলোডের তারিখ: '+niceDate(p.uploadDate)):null,
-      S.confirmDel===p.id
-        ?h('div',{class:'confirm'},h('span',null,'এই পোস্ট মুছবেন? Google Sheet থেকেও মুছে যাবে।'),
-            h('button',{class:'yes',type:'button',onclick:async()=>{S.confirmDel=null;const r=await write({call:()=>api.deletePost(p.id),apply:()=>{S.posts=S.posts.filter(x=>x.id!==p.id)}});if(r)toast('পোস্ট মুছে ফেলা হয়েছে')}},'হ্যাঁ, মুছুন'),
-            h('button',{type:'button',onclick:()=>{S.confirmDel=null;renderDay()}},'না'))
-        :h('button',{class:'del',type:'button',onclick:()=>{S.confirmDel=p.id;renderDay()}},'পোস্ট মুছে ফেলুন')):null);
+      S.confirmDel===p.id?null:h('button',{class:'del',type:'button',onclick:()=>{S.confirmDel=p.id;renderDay()}},'পোস্ট মুছে ফেলুন')):null);
 }
 
 /* ---------- লিংকের প্রিভিউ ---------- */

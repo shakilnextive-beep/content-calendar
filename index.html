@@ -208,6 +208,7 @@ button{cursor:pointer}
 .hdiff span{display:block;font-size:11px;font-weight:700;opacity:.7}
 .ctop{display:flex;justify-content:space-between;gap:10px;padding:14px 16px 0}
 .pno{display:flex;align-items:center;gap:10px}
+.pno .n.sm{font-size:12.5px;letter-spacing:-.02em}
 .pno .n{width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--num);font-weight:700;font-size:16px;box-shadow:0 6px 14px rgba(91,91,240,.3)}
 .pno .t{font-family:var(--num);font-size:11px;letter-spacing:.12em;color:var(--muted)}
 .pno .d{font-size:13.5px;font-weight:600;font-family:var(--num)}
@@ -629,12 +630,12 @@ const CTYPES={SMP:'SMP',Reel:'Reel',Motion:'M'};
 const CTYPE_LABEL={SMP:'SMP',Reel:'Reels',Motion:'Motion'};
 function platPrefix(){if(CUR_PLAT==='etp')return 'ETP';const n=platName().trim().split(/\s+/).map(w=>w[0]||'').join('').toUpperCase().replace(/[^A-Z0-9]/g,'');return n||'P'}
 function ctypeOf(p){return CTYPES[p.ctype]?p.ctype:''}
-// নাম্বার তারিখ থেকে আসে: ১ তারিখে ১-৩, ২ তারিখে ৪-৬… (আগের দিনে পোস্ট না থাকলেও)। অতিরিক্ত পোস্ট মাসের শেষ নাম্বারের পরে ক্রমে বসে
-function designNo(p){const [y,m,d]=p.date.split('-').map(Number),sl=+p.slot||0;
+// নাম্বার তারিখ থেকে আসে: ১ তারিখে ১-৩, ২ তারিখে ৪-৬… (আগের দিনে পোস্ট না থাকলেও)।
+// দিনের ৩টার বাইরের পোস্ট (অতিরিক্ত, Announcement, শুভ কামনা) সেই দিনের শেষ নাম্বারের পরে: ৫ তারিখে 15.1, 15.2…
+function designNo(p){const d=Number(p.date.slice(8,10)),sl=+p.slot||0;
   if(sl>=1&&sl<=PER_DAY)return (d-1)*PER_DAY+sl;
-  const ym=p.date.slice(0,7),last=new Date(y,m,0).getDate()*PER_DAY;
-  const ex=S.posts.filter(x=>x.date&&x.date.slice(0,7)===ym&&!((+x.slot||0)>=1&&(+x.slot||0)<=PER_DAY)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:((+a.slot||0)-(+b.slot||0))||((a.createdAt||0)-(b.createdAt||0)));
-  return last+ex.findIndex(x=>x.id===p.id)+1}
+  const ex=S.posts.filter(x=>x.date===p.date&&!((+x.slot||0)>=1&&(+x.slot||0)<=PER_DAY)).sort((a,b)=>((+a.slot||0)-(+b.slot||0))||((a.createdAt||0)-(b.createdAt||0)));
+  return d*PER_DAY+'.'+(ex.findIndex(x=>x.id===p.id)+1)}
 function designCode(p){const t=ctypeOf(p);return platPrefix()+' '+(t?CTYPES[t]+' ':'')+designNo(p)}
 
 /* ---------- প্ল্যাটফর্ম ---------- */
@@ -753,11 +754,12 @@ function renderDay(){
     h('span',{class:'tag'+(ps.length>=PER_DAY?' g':'')},'দিন '+bn(d)+' · '+ps.length+'/'+PER_DAY+' পোস্ট'),
     ds===todayStr()?h('span',{class:'tag g'},'আজ'):null,
     occ?h('span',{class:'occ'},'🎌 '+occ):null].filter(Boolean));
-  const slotsFor=(day,list,noExtra)=>{const out=list.map((p,i)=>card(p,i));
-    if(S.loaded){const used=new Set(list.map(p=>p.slot));let n=1;
-      for(let i=list.length;i<PER_DAY;i++){while(used.has(n))n++;used.add(n);out.push(emptySlot(day,n))}
-      // ভর্তি পরীক্ষার Announcement / শুভ কামনা কার্ড (শুধু AA)
-      aaEvents(day).forEach((ev,i)=>{const sn=PER_DAY+1+i;if(!list.some(p=>+p.slot===sn))out.push(emptySlot(day,sn))})}
+  // কার্ড আর খালি ঘর পোস্ট নাম্বারের ক্রমে: ১, ২, ৩, তারপর Announcement/শুভ কামনা/অতিরিক্ত
+  const slotsFor=(day,list,noExtra)=>{const items=list.map((p,i)=>[+p.slot||99,i,card(p,i)]);
+    if(S.loaded){const used=new Set(list.map(p=>+p.slot||0));
+      for(let n=1;n<=PER_DAY;n++)if(!used.has(n))items.push([n,-1,emptySlot(day,n)]);
+      aaEvents(day).forEach((ev,i)=>{const sn=PER_DAY+1+i;if(!used.has(sn))items.push([sn,-1,emptySlot(day,sn)])})}
+    const out=items.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
     if(S.loaded&&!noExtra)out.push(extraSlot(day,list));
     return out};
   // শুক্রবার অফিস বন্ধ: বৃহস্পতিবারে শুক্রবারের ৩টা পোস্টও দেখাই, হালকা রঙে আলাদা করে
@@ -933,7 +935,7 @@ function card(p,i){
   ctsel.value=ctypeOf(p);ctsel.addEventListener('change',()=>save({ctype:ctsel.value}));
   return h('article',{class:'card','data-id':p.id},
     h('div',{class:'ctop'},
-      h('div',{class:'pno'},h('div',{class:'n'},String(dno)),h('div',null,
+      h('div',{class:'pno'},h('div',{class:'n'+(String(dno).includes('.')?' sm':'')},String(dno)),h('div',null,
         h('button',{type:'button',class:'code',title:'ডিজাইন নাম্বার কপি করুন',onclick:()=>copyText(code,'“'+code+'” কপি হয়েছে')},code),ctsel,
         h('div',{class:'d'},WD_EN[wd]+', '+MONTHS_EN[m-1].slice(0,3)+' '+d+(p.slot>PER_DAY?' · অতিরিক্ত':'')))),
       h('div',{class:'cmeta'},

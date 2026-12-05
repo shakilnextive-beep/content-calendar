@@ -208,6 +208,7 @@ button{cursor:pointer}
 .hdiff span{display:block;font-size:11px;font-weight:700;opacity:.7}
 .ctop{display:flex;justify-content:space-between;gap:10px;padding:14px 16px 0}
 .pno{display:flex;align-items:center;gap:10px}
+.slotsel{border:1px solid var(--line);background:var(--card);border-radius:6px;font:inherit;font-size:11.5px;padding:0 2px;color:var(--ink2);cursor:pointer}
 .pno .n.sm{font-size:12.5px;letter-spacing:-.02em}
 .pno .n{width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--num);font-weight:700;font-size:16px;box-shadow:0 6px 14px rgba(91,91,240,.3)}
 .pno .t{font-family:var(--num);font-size:11px;letter-spacing:.12em;color:var(--muted)}
@@ -931,13 +932,22 @@ function card(p,i){
   cat.addEventListener('change',()=>{const v=cat.value;if(v===cur)return;const patch={category:v};
     if(v&&FM[v]&&(!p.format||p.format===FM[cur]))patch.format=FM[v];save(patch)});
   const dno=designNo(p),code=designCode(p);
+  // ঘর বদল: ১/২/৩ বা অতিরিক্ত। যে ঘরে যাবে সেখানে অন্য পোস্ট থাকলে দুটো জায়গা অদলবদল হয়
+  const cs=+p.slot||0,slotSel=h('select',{class:'slotsel',title:'পোস্টটা অন্য ঘরে সরান','aria-label':'পোস্টের ঘর'},
+    [1,2,3].slice(0,PER_DAY).map(n=>h('option',{value:String(n)},'ঘর '+bn(n))),h('option',{value:'x'},'অতিরিক্ত'));
+  slotSel.value=cs>=1&&cs<=PER_DAY?String(cs):'x';
+  slotSel.addEventListener('change',async()=>{const v=slotSel.value;
+    const same=S.posts.filter(x=>x.date===p.date),n=v==='x'?Math.max(PER_DAY+aaEvents(p.date).length,...same.map(x=>+x.slot||0))+1:+v;
+    if(n===cs)return;const other=same.find(x=>x.id!==p.id&&+x.slot===n),oc=other?designCode(other):'';
+    if(other){const ok=await write({call:()=>api.updatePost(other.id,{slot:cs}),apply:()=>{other.slot=cs},revert:()=>{other.slot=n},redraw:false});if(!ok){slotSel.value=cs>=1&&cs<=PER_DAY?String(cs):'x';return}}
+    const r=await save({slot:n});if(r)toast(other?code+' আর '+oc+' জায়গা অদলবদল হয়েছে':'পোস্টটা '+(v==='x'?'অতিরিক্ত ঘরে':'ঘর '+bn(n)+'-এ')+' সরানো হয়েছে')});
   const ctsel=h('select',{class:'ctsel'+(ctypeOf(p)?'':' empty'),title:'কনটেন্ট টাইপ বাছুন','aria-label':'কনটেন্ট টাইপ'},h('option',{value:''},'টাইপ'),Object.keys(CTYPES).map(k=>h('option',{value:k},CTYPE_LABEL[k])));
   ctsel.value=ctypeOf(p);ctsel.addEventListener('change',()=>save({ctype:ctsel.value}));
   return h('article',{class:'card','data-id':p.id},
     h('div',{class:'ctop'},
       h('div',{class:'pno'},h('div',{class:'n'+(String(dno).includes('.')?' sm':'')},String(dno)),h('div',null,
         h('button',{type:'button',class:'code',title:'ডিজাইন নাম্বার কপি করুন',onclick:()=>copyText(code,'“'+code+'” কপি হয়েছে')},code),ctsel,
-        h('div',{class:'d'},WD_EN[wd]+', '+MONTHS_EN[m-1].slice(0,3)+' '+d+(p.slot>PER_DAY?' · অতিরিক্ত':'')))),
+        h('div',{class:'d'},WD_EN[wd]+', '+MONTHS_EN[m-1].slice(0,3)+' '+d+' · ',slotSel))),
       h('div',{class:'cmeta'},
         h('div',{class:'icons'},
           h('button',{type:'button',class:'ibtn'+(userNotes(p)?' has':''),title:'নোট','aria-label':'নোট',onclick:()=>{S.noteOpen.has(p.id)?S.noteOpen.delete(p.id):S.noteOpen.add(p.id);renderDay();if(S.noteOpen.has(p.id)){const el=document.querySelector('[data-id="'+p.id+'"] .pnote textarea');if(el)el.focus()}}},'📝'),

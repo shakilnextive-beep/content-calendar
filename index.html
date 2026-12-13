@@ -764,22 +764,7 @@ function renderDay(){
     const out=items.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
     if(S.loaded&&!noExtra)out.push(extraSlot(day,list));
     return out};
-  // শুক্রবার অফিস বন্ধ: বৃহস্পতিবারে শুক্রবারের ৩টা পোস্টও দেখাই, হালকা রঙে আলাদা করে
-  const wd=new Date(ds+'T00:00:00').getDay();
-  const fri=wd===4?shiftDay(ds,1):wd===5?ds:null;
-  const carry=el=>{el.classList.add('carry');el.prepend(h('div',{class:'carrynote'},'🗓 শুক্রবারের পোস্ট · '+niceDate(fri)));return el};
-  let cards;
-  if(wd===4){
-    cards=[];
-    if(fri.slice(0,7)===S.ym)cards.push(h('div',{class:'carryhead'},h('b',null,'শুক্রবার অফিস বন্ধ'),' — কালকের ('+niceDate(fri)+') ৩টা পোস্টও আজ বৃহস্পতিবারেই করে রাখুন। হালকা হলুদ কার্ডগুলো শুক্রবারের।'));
-    // আগে বৃহস্পতি আর শুক্রবারের পোস্টগুলো পরপর, অতিরিক্ত পোস্টের বাটন দুটো একদম শেষে (নইলে মাঝখানে ঢুকে ক্রম এলোমেলো হয়)
-    const friOk=fri.slice(0,7)===S.ym,fps=friOk?dayPosts(fri):[];
-    cards.push(...slotsFor(ds,ps,true));
-    if(friOk)cards.push(...slotsFor(fri,fps,true).map(carry));
-    if(S.loaded){cards.push(extraSlot(ds,ps));if(friOk)cards.push(carry(extraSlot(fri,fps)))}
-  }else if(wd===5){
-    cards=[h('div',{class:'carryhead'},h('b',null,'শুক্রবার অফিস বন্ধ'),' — এই পোস্টগুলো আগের দিন বৃহস্পতিবারে করা হয়, শুধু আজ আপলোড হবে।')].concat(slotsFor(ds,ps).map(carry));
-  }else cards=slotsFor(ds,ps);
+  const cards=slotsFor(ds,ps);
   const key=S.sel+'|'+S.loaded;$('cards').classList.toggle('anim',S.lastDay!==key);S.lastDay=key;
   $('cards').replaceChildren(...cards);
   if(S.focusNew){const el=document.querySelector('[data-id="'+S.focusNew+'"] .ttl');S.focusNew=null;if(el)el.focus()}

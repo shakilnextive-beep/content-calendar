@@ -949,6 +949,15 @@ function card(p,i){
     S.confirmDel===p.id?h('div',{class:'confirm ctopconf'},h('span',null,'এই কার্ড মুছবেন? Google Sheet থেকেও মুছে যাবে।'),
       h('button',{class:'yes',type:'button',onclick:async()=>{S.confirmDel=null;const r=await write({call:()=>api.deletePost(p.id),apply:()=>{S.posts=S.posts.filter(x=>x.id!==p.id)}});if(r)toast('কার্ড মুছে ফেলা হয়েছে')}},'হ্যাঁ, মুছুন'),
       h('button',{type:'button',onclick:()=>{S.confirmDel=null;renderDay()}},'না')):null,
+    (()=>{// একই দিনের অতিরিক্ত Announcement/শুভ কামনা: মূল পরীক্ষার কার্ডের সাথে এক করার বোতাম
+      const EXC=['Announcement','শুভ কামনা'],sl=+p.slot||0;if(sl>=1&&sl<=PER_DAY||!EXC.includes(p.category))return null;
+      const main=S.posts.find(x=>x.id!==p.id&&x.date===p.date&&(+x.slot||0)>=1&&(+x.slot||0)<=PER_DAY&&EXC.includes(x.category));if(!main)return null;const mc=designCode(main);
+      return h('div',{class:'confirm ctopconf'},h('span',null,'পরীক্ষার পোস্ট দিনে একটাই হবে। এটা '+mc+'-এর সাথে এক করবেন?'),
+        h('button',{class:'yes',type:'button',onclick:async()=>{const t=(p.title||'').trim(),mt=(main.title||'').trim();
+          const nt=!t||mt.includes(t)?mt:(mt?mt+' + ':'')+t,patch={title:nt};if(p.category==='শুভ কামনা'&&main.category!=='শুভ কামনা'){patch.category='শুভ কামনা';patch.format=AA_FMT['শুভ কামনা']||main.format}
+          const old={title:main.title,category:main.category,format:main.format};
+          const ok=await write({call:()=>api.updatePost(main.id,patch),apply:()=>Object.assign(main,patch),revert:()=>Object.assign(main,old),redraw:false});if(!ok)return;
+          const r=await write({call:()=>api.deletePost(p.id),apply:()=>{S.posts=S.posts.filter(x=>x.id!==p.id)}});if(r)toast(code+' এখন '+mc+'-এর সাথে এক হয়েছে')}},'হ্যাঁ, এক করুন'))})(),
     (userNotes(p)||S.noteOpen.has(p.id))?h('div',{class:'pnote'},h('span',null,'📝 নোট'),txt('notes','','এই পোস্টের জন্য নোট লিখুন…',true,'নোট')):null,
     h('div',{class:'cbody'},
       h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;align-items:center'},cat,isLate(p,t)?h('span',{class:'late'},'তারিখ পেরিয়েছে'):null),

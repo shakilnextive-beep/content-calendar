@@ -476,7 +476,12 @@ const AA_EV=(()=>{const m={},add=(d,o)=>(m[d]=m[d]||[]).push(o),sh=(ds,n)=>{cons
   Object.values(g).forEach(o=>{const nm=o.names.length>1?o.names.slice(0,-1).join(', ')+' ও '+o.names[o.names.length-1]:o.names[0],wt=o.w?' (⚠️ তারিখ নিশ্চিত করুন)':'';
     add(o.d,{cat:o.cat,topic:o.cat==='Announcement'?nm+' ভর্তি পরীক্ষা '+nd(o.ex)+wt:'আজ '+nm+' ভর্তি পরীক্ষা: সবার জন্য শুভ কামনা'+wt})});
   Object.keys(m).forEach(d=>m[d].sort((a,b)=>a.cat===b.cat?0:a.cat==='Announcement'?-1:1));return m})();
-function aaEvents(ds){return prof()==='aa'?(AA_EV[ds]||[]):[]}
+// দিনের বিশেষ পোস্ট (শেষের ঘর থেকে বসে): শুক্রবারে জুম্মা মোবারক, আর পরীক্ষার Announcement/শুভ কামনা যতগুলোই হোক মিলে একটা পোস্ট
+function aaEvents(ds){if(prof()!=='aa')return [];const out=[];
+  if(new Date(ds+'T00:00:00').getDay()===5)out.push({cat:'দিবস',topic:'জুম্মা মোবারক'});
+  const ev=AA_EV[ds]||[];if(ev.length){const sk=ev.filter(e=>e.cat==='শুভ কামনা'),an=ev.filter(e=>e.cat==='Announcement');
+    out.push({cat:sk.length?'শুভ কামনা':'Announcement',topic:[...sk.map(e=>e.topic),...an.map(e=>(sk.length?'Announcement: ':'')+e.topic)].join(' + ')})}
+  return out}
 const AA_COMP=[
  [/Announcement/,'Live MCQ-এর পরীক্ষার তারিখের পোস্ট: ইউনিট, তারিখ, সময় এক নজরে। Chorcha-র ঢাবি ভর্তি ইউনিটের তথ্য কার্ড',['Live MCQ','Chorcha']],
  [/শুভ কামনা/,'Grameenphone-এর দিবসের পোস্টের মতো ছোট, উষ্ণ বার্তা; সাথে Live MCQ-এর পরীক্ষার দিনের পোস্ট',['Grameenphone','Live MCQ']],

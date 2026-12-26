@@ -155,6 +155,12 @@ dialog.hsd{width:min(620px,96vw)}.hsl{max-height:65vh;overflow:auto;line-height:
 @media (max-width:760px){.side .me{margin-top:0}#sv{display:none}}
 .plv th{background:#fff}[data-th=dark] .plv th{background:#282828}
 .gate{background:#fff;color:var(--ink)}[data-th=dark] .gate{background:#282828;color:#fff;border-color:#3A3A3A}
+</style><style id="big">
+/* বড় স্ক্রিনে পুরো জায়গা জুড়ে */
+@media(min-width:1051px){.main>*{max-width:none}.cards{max-height:none}}
+@media(min-width:1500px){.main{zoom:1.1}}
+@media(min-width:1750px){.main{zoom:1.2}}
+@media(min-width:2100px){.main{zoom:1.32}}
 </style></head><body><div id="root"></div><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
 <script>
 try{document.documentElement.dataset.th=localStorage.getItem('demo-th')==='dark'?'dark':'light'}catch{document.documentElement.dataset.th='light'}

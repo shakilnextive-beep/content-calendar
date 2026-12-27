@@ -386,7 +386,9 @@ html[data-th=dark] .app .ft select{background:var(--gfill)}
 html[data-th=dark] .csz button{color:#fff}
 .csz input{width:140px;accent-color:var(--c,#0a84ff);cursor:pointer}
 .csz:focus-within{outline:none}
-@media(min-width:1051px){.app .cards{grid-auto-columns:max(300px,calc(var(--cp,33.33)*1% - 12px));overflow-x:auto;scroll-snap-type:x proximity}.app .card{scroll-snap-align:start}}
+@media(min-width:1051px){.app .cards{zoom:var(--cz,1)}}
+.csz output{min-width:38px;font-variant-numeric:tabular-nums;color:var(--ink)}html[data-th=dark] .csz output{color:#fff}
+.csz .fit{width:auto;padding:0 10px;font-size:12.5px;font-weight:500;margin-left:4px}
 @media(max-width:1050px){.csz{display:none}}
 </style></head><body><div id="root"></div><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
 <script>
@@ -582,7 +584,7 @@ function deco(){
  const mn=$('.main');if(!mn)return;bl.style.setProperty('--gc',GC[g]);
  const h1=$('.top h1');if(h1&&!$('.vnav'))h1.insertAdjacentHTML('afterend',`<div class="vnav" role="group" aria-label="দেখার ধরন"><button data-vw="dash" aria-pressed="${VW==='dash'}">আজকের কাজ</button><button data-vw="cal" aria-pressed="${VW==='cal'}">ক্যালেন্ডার</button></div>`);
  document.querySelectorAll('.days button[data-d]').forEach(b=>{if(T&&+b.dataset.d<T)b.classList.add('past')});
- const dy=$('.days');if(dy&&!$('.dleg'))dy.insertAdjacentHTML('afterend','<div class="dleg">'+ST.map((s,j)=>`<span><i style="background:${SC[j]}"></i>${s}</span>`).join('')+'<em>প্রতিটা বিন্দু = একটা পোস্ট</em><label class="csz" title="কার্ডের মাপ"><b>কার্ডের মাপ</b><button type="button" data-csz="-1" aria-label="কার্ড ছোট করো">−</button><input type="range" min="20" max="100" step="1" value="'+CW+'" aria-label="কার্ডের মাপ"><button type="button" data-csz="1" aria-label="কার্ড বড় করো">+</button></label></div>');
+ const dy=$('.days');if(dy&&!$('.dleg'))dy.insertAdjacentHTML('afterend','<div class="dleg">'+ST.map((s,j)=>`<span><i style="background:${SC[j]}"></i>${s}</span>`).join('')+'<em>প্রতিটা বিন্দু = একটা পোস্ট</em><label class="csz" title="কার্ডের মাপ"><b>কার্ডের মাপ</b><button type="button" data-csz="-1" aria-label="কার্ড ছোট করো">−</button><input type="range" min="40" max="130" step="5" value="'+CZ+'" aria-label="কার্ডের মাপ"><button type="button" data-csz="1" aria-label="কার্ড বড় করো">+</button><output></output><button type="button" class="fit" data-csz="fit">পুরো কার্ড দেখাও</button></label></div>'),setCZ(CZ);
  const cs=$('.cards');if(cs&&(sel!==LSEL||g!==LG)){cs.classList.add('anim');setTimeout(()=>cs.classList.remove('anim'),700)}LSEL=sel;LG=g;
  document.querySelectorAll('.sx').forEach(x=>{const b=x.querySelector('b');if(!b||x.querySelector('.gbar'))return;const n=String(b.textContent).replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)).split('/').map(s=>+s.trim());const f=n.length>1&&n[1]?Math.min(1,n[0]/n[1]):0;x.insertAdjacentHTML('beforeend','<div class="gbar"><i></i></div>');const i=x.querySelector('.gbar i');requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.width=(f*100)+'%'))});
  mn.classList.toggle('calv',VW==='cal');if(VW==='cal')mn.insertAdjacentHTML('beforeend',cal());
@@ -595,11 +597,11 @@ addEventListener('resize',()=>{clearTimeout(fitAll.t);fitAll.t=setTimeout(fitAll
 new MutationObserver(()=>{cancelAnimationFrame(fitAll.r);fitAll.r=requestAnimationFrame(fitAll)}).observe(document.getElementById('root'),{childList:true,subtree:true});
 if(document.fonts)document.fonts.ready.then(fitAll);
 
-let CW=+(localStorage.getItem('cc-cw')||33);
-const setCW=v=>{CW=Math.max(20,Math.min(100,Math.round(v)));document.documentElement.style.setProperty('--cp',CW);localStorage.setItem('cc-cw',CW);const r=document.querySelector('.csz input');if(r&&+r.value!==CW)r.value=CW;requestAnimationFrame(fitAll)};
-document.addEventListener('input',e=>{if(e.target.matches('.csz input'))setCW(+e.target.value)});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-csz]');if(b){e.preventDefault();e.stopPropagation();setCW(CW+(+b.dataset.csz)*10)}},true);
-setCW(CW);
+let CZ=+(localStorage.getItem('cc-cz')||100);
+const setCZ=v=>{CZ=Math.max(40,Math.min(130,Math.round(v)));document.documentElement.style.setProperty('--cz',CZ/100);localStorage.setItem('cc-cz',CZ);const r=document.querySelector('.csz input');if(r&&+r.value!==CZ)r.value=CZ;const o=document.querySelector('.csz output');if(o)o.textContent=String(CZ).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])+'%';requestAnimationFrame(fitAll)};
+const fitCZ=()=>{const c=document.querySelector('.cards');if(!c||!c.children.length)return;let z=CZ;for(let k=0;k<4;k++){setCZ(z);fitAll();const top=c.getBoundingClientRect().top+scrollY;const avail=innerHeight-Math.min(top,innerHeight*.6)-18;const h=Math.max(...[...c.querySelectorAll('.card')].map(x=>x.getBoundingClientRect().height));if(!h)break;const nz=Math.floor(z*avail/h);if(Math.abs(nz-z)<2)break;z=Math.min(100,nz)}setCZ(z);const top=c.getBoundingClientRect().top+scrollY;scrollTo({top:Math.max(0,top-12),behavior:'smooth'})};
+document.addEventListener('input',e=>{if(e.target.matches('.csz input'))setCZ(+e.target.value)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-csz]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.csz==='fit')fitCZ();else setCZ(CZ+(+b.dataset.csz)*10)},true);
 const base=draw;draw=function(){base();deco()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.vw){VW=b.dataset.vw;lsS('cc-view',VW);draw();return}

@@ -374,6 +374,11 @@ html[data-th=dark] .app .ft select{background:var(--gfill)}
 @media(min-width:1051px){.app .cards{grid-auto-columns:calc((100% - 36px)/3)}}
 @media(max-width:1050px){.app.v3 .hdg{display:none}.app.v3 .side{flex-direction:row}}
 @media(max-width:1050px){.app.v3 button.plan{width:auto;flex:none}.app.v3 .plan small{display:none}}
+/* লেখার বক্স পুরো লেখা দেখায়, ভেতরে স্ক্রল নেই; পাতা নিচে স্ক্রল হয় */
+@media(min-width:1051px){.app.v3{height:auto;min-height:100vh}.app.v3 .side{position:sticky;top:0;height:100vh;height:100dvh}.app .main{min-height:100vh}
+ .app .cards{flex:none;max-height:none!important;align-items:start;overflow-y:hidden}.app .card{min-height:0}.app .bd{flex:none}.app .f{flex:none;min-height:0}.main.calv .cv{overflow:visible}}
+.app .ta{overflow:hidden;resize:none;flex:none}
+.app .ta[data-e=v]{min-height:110px}.app .ta[data-e=cap]{min-height:72px}
 </style></head><body><div id="root"></div><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
 <script>
 try{document.documentElement.dataset.th=localStorage.getItem('demo-th')==='dark'?'dark':'light'}catch{document.documentElement.dataset.th='light'}
@@ -573,6 +578,13 @@ function deco(){
  document.querySelectorAll('.sx').forEach(x=>{const b=x.querySelector('b');if(!b||x.querySelector('.gbar'))return;const n=String(b.textContent).replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)).split('/').map(s=>+s.trim());const f=n.length>1&&n[1]?Math.min(1,n[0]/n[1]):0;x.insertAdjacentHTML('beforeend','<div class="gbar"><i></i></div>');const i=x.querySelector('.gbar i');requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.width=(f*100)+'%'))});
  mn.classList.toggle('calv',VW==='cal');if(VW==='cal')mn.insertAdjacentHTML('beforeend',cal());
 }
+
+const fit=el=>{if(!el||!el.classList.contains('ta'))return;el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'};
+const fitAll=()=>document.querySelectorAll('.cards .ta').forEach(fit);
+document.addEventListener('input',e=>fit(e.target));
+addEventListener('resize',()=>{clearTimeout(fitAll.t);fitAll.t=setTimeout(fitAll,120)});
+new MutationObserver(()=>{cancelAnimationFrame(fitAll.r);fitAll.r=requestAnimationFrame(fitAll)}).observe(document.getElementById('root'),{childList:true,subtree:true});
+if(document.fonts)document.fonts.ready.then(fitAll);
 const base=draw;draw=function(){base();deco()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.vw){VW=b.dataset.vw;lsS('cc-view',VW);draw();return}

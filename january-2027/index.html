@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>কনটেন্ট ক্যালেন্ডার · জানুয়ারি ২০২৭</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
 <style>
 :root{--ink:#14202B;--mut:#54626E;--ln:#D5DDE3;--hd:"Anek Bangla",sans-serif}
 .ETP{--c:#2E73B8;--d:#065A8A;--t:#E3EDF7;--s:#F3F7FB}.AA{--c:#0A8443;--d:#05602F;--t:#DDF1E6;--s:#F1F9F4}.Protiva{--c:#DB1A21;--d:#A50F15;--t:#FBE4E4;--s:#FDF4F4}
@@ -390,6 +390,28 @@ html[data-th=dark] .csz button{color:#fff}
 .csz output{min-width:38px;font-variant-numeric:tabular-nums;color:var(--ink)}html[data-th=dark] .csz output{color:#fff}
 .csz .fit{width:auto;padding:0 10px;font-size:12.5px;font-weight:500;margin-left:4px}
 @media(max-width:1050px){.csz{display:none}}
+/* ===== অন্ধকার থিমে Glass আরও স্পষ্ট ===== */
+html[data-th=dark]{background:#07070c}
+html[data-th=dark] .gblobs i{opacity:.5;filter:blur(80px)}
+html[data-th=dark] .gblobs i:nth-child(2){background:#2aa79a}
+html[data-th=dark] .gblobs i:nth-child(3){background:#7b5cff}
+html[data-th=dark] .app .sx,html[data-th=dark] .app .card,html[data-th=dark] .cv-box,html[data-th=dark] .app .days{
+ background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.035) 45%,rgba(255,255,255,.02))!important;
+ border:1px solid rgba(255,255,255,.14);border-top-color:rgba(255,255,255,.26);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 12px 40px rgba(0,0,0,.45);
+ backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%)}
+html[data-th=dark] .app.v3 .side{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025))!important;border-right:1px solid rgba(255,255,255,.12);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%)}
+html[data-th=dark] .app .ta,html[data-th=dark] .app .lks,html[data-th=dark] .app .ft select,html[data-th=dark] .app .ic{background:rgba(0,0,0,.28)!important;border-color:rgba(255,255,255,.1)!important}
+html[data-th=dark] .app .ta:focus{background:rgba(0,0,0,.45)!important;border-color:var(--c)!important}
+html[data-th=dark] .app .stp,html[data-th=dark] .vnav{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08)}
+html[data-th=dark] .app .top .r button:not([data-new]){background:rgba(255,255,255,.09)!important;border-color:rgba(255,255,255,.16)!important;backdrop-filter:blur(20px)}
+html[data-th=dark] .app .card:hover{border-color:rgba(255,255,255,.22)}
+html[data-th=dark] .gbar{background:rgba(255,255,255,.1)}
+html[data-th=dark] .csz button{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16)}
+/* পেছনের রঙ হালকা করা (শুধু অন্ধকার থিম) */
+html[data-th=dark] .gblobs i{opacity:.3;filter:blur(90px)}
+html[data-th=dark] .gblobs i:nth-child(3){background:#5b6cff}
+html[data-th=dark] .gblobs i:nth-child(2){background:#2a9a90}
 </style></head><body><div id="root"></div><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
 <script>
 try{document.documentElement.dataset.th=localStorage.getItem('demo-th')==='dark'?'dark':'light'}catch{document.documentElement.dataset.th='light'}
@@ -535,11 +557,16 @@ const errText=e=>{const m=String(e&&e.message||e);return m.includes('wrong_passw
 const isAuth=e=>/auth|no_password/.test(String(e&&e.message||e));
 const toCard=(p,x)=>{const d=+p.date.slice(8,10);return{uid:p.id,g:x,d,slot:p.slot||1,no:d+'.'+(p.slot||1),c:p.category||'Basic',t:p.title||'',idea:p.notes||'',v:p.visual||'',cap:p.caption||'',ref:p.ref||'',out:p.output||'',s:Math.max(0,SK.indexOf(p.status)),as:p.assignee||'',fm:p.format||(String(p.category).startsWith('Reels')?'Reel':'SMP')}};
 const reIndex=()=>{A.sort((a,b)=>G.indexOf(a.g)-G.indexOf(b.g)||a.d-b.d||a.slot-b.slot);A.forEach((p,i)=>p.id=i)};
-async function loadAll(){const r0=await api('getData',YM,tk(),pl('ETP'));const ps=r0.platforms||[],f=re=>(ps.find(p=>re.test(p.name))||{}).key||'';PK.AA=f(/admission|^aa$/i);PK.Protiva=f(/protiva|প্রতিভা/i);
- const rs={ETP:r0};await Promise.all(['AA','Protiva'].map(async x=>{if(!PK[x])return;rs[x]=await api('getData',YM,tk(),pl(x))}));
- const n=[];G.forEach(x=>{const r=rs[x];if(!r)return;SU[x]=r.sheetUrl;r.posts.forEach(p=>n.push(toCard(p,x)))});TEAM=r0.team||[];return n}
+async function loadAll(){let ck={};try{ck=JSON.parse(lsG('cc-pk')||'{}')}catch{}const pre={};const pE=api('getData',YM,tk(),pl('ETP'));['AA','Protiva'].forEach(x=>{if(ck[x]){pre[x]=api('getData',YM,tk(),ck[x]+'@'+YM);pre[x].catch(()=>{})}});const r0=await pE;const ps=r0.platforms||[],f=re=>(ps.find(p=>re.test(p.name))||{}).key||'';PK.AA=f(/admission|^aa$/i);PK.Protiva=f(/protiva|প্রতিভা/i);lsS('cc-pk',JSON.stringify({AA:PK.AA,Protiva:PK.Protiva}));
+ const rs={ETP:r0};await Promise.all(['AA','Protiva'].map(async x=>{if(!PK[x])return;rs[x]=(pre[x]&&ck[x]===PK[x])?await pre[x]:await api('getData',YM,tk(),pl(x))}));
+ const n=[];G.forEach(x=>{const r=rs[x];if(!r)return;SU[x]=r.sheetUrl;r.posts.forEach(p=>n.push(toCard(p,x)))});TEAM=r0.team||[];lsS('cc-cache',JSON.stringify({ym:YM,a:n,pk:{...PK},su:{...SU},team:TEAM}));return n}
 const sig=l=>JSON.stringify(l.map(p=>[p.uid,p.slot,p.c,p.t,p.idea,p.v,p.cap,p.ref,p.out,p.s,p.as,p.fm]));
-async function boot(){$('#root').innerHTML='<div class="ld">লোড হচ্ছে…</div>';try{const n=await loadAll();A.length=0;A.push(...n);reIndex();LOADED=true;G.forEach(x=>{const s=(L[x]||[]).find(l=>l.k==='sheet');if(s&&!s.u&&SU[x])s.u=SU[x]});if(!PK.AA||!PK.Protiva)toast((!PK.AA?'Admission Assistant':'Protiva')+' পেজ ব্যাকএন্ডে পাওয়া যায়নি');draw()}catch(e){if(isAuth(e))return gate(lsG('cc-token')?'পাসওয়ার্ড বদলানো হয়েছে, নতুন পাসওয়ার্ড দাও':'');$('#root').innerHTML=`<div class="ld">${es(errText(e))}<br><button data-retry>আবার চেষ্টা করো</button></div>`}}
+async function boot(){let C=null;try{C=JSON.parse(lsG('cc-cache')||'null')}catch{}const fromC=!!(C&&C.ym===YM&&Array.isArray(C.a)&&C.a.length);
+ const fin=()=>{G.forEach(x=>{const s=(L[x]||[]).find(l=>l.k==='sheet');if(s&&!s.u&&SU[x])s.u=SU[x]})};
+ const busy=()=>{if(PEND.size||INF||$('#dlg').open)return true;const a=document.activeElement;return!!(a&&a.closest&&a.closest('.cards')&&/TEXTAREA|INPUT|SELECT/.test(a.tagName))};
+ if(fromC){A.length=0;A.push(...C.a);Object.assign(PK,C.pk||{});Object.assign(SU,C.su||{});TEAM=C.team||[];reIndex();fin();draw()}else $('#root').innerHTML='<div class="ld">লোড হচ্ছে…</div>';
+ try{const n=await loadAll();LOADED=true;fin();if(!fromC||(!busy()&&sig(n)!==sig(A))){A.length=0;A.push(...n);reIndex();if(typeof CO!=='undefined')CO.clear();draw()}if(!PK.AA||!PK.Protiva)toast((!PK.AA?'Admission Assistant':'Protiva')+' পেজ ব্যাকএন্ডে পাওয়া যায়নি')}
+ catch(e){if(isAuth(e)){lsS('cc-cache',null);return gate(lsG('cc-token')?'পাসওয়ার্ড বদলানো হয়েছে, নতুন পাসওয়ার্ড দাও':'')}if(fromC){LOADED=true;toast('সার্ভারে পৌঁছানো যায়নি, শেষবার দেখা তথ্য দেখাচ্ছে');return}$('#root').innerHTML=`<div class="ld">${es(errText(e))}<br><button data-retry>আবার চেষ্টা করো</button></div>`}}
 function gate(msg){$('#root').innerHTML=`<form class="gate" id="gate"><b class="gl">CC</b><h1>কনটেন্ট ক্যালেন্ডার · জানুয়ারি ২০২৭</h1><label>টিমের পাসওয়ার্ড<input id="gpw" type="password" autocomplete="current-password" required></label><p class="ger" role="alert">${es(msg||'')}</p><button class="p">ঢুকুন</button></form>`;$('#gpw').focus();$('#gate').onsubmit=async e=>{e.preventDefault();const b=$('#gate button');b.disabled=true;b.textContent='যাচাই হচ্ছে…';try{const t=await api('login',$('#gpw').value);lsS('cc-token',t);boot()}catch(er){b.disabled=false;b.textContent='ঢুকুন';$('.ger').textContent=errText(er)}}}
 // সেভ: টাইপ থামার ৮০০ms পরে শুধু বদলানো ঘর পাঠাই
 const PEND=new Map();let INF=0;

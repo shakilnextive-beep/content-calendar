@@ -155,6 +155,7 @@ dialog.hsd{width:min(620px,96vw)}.hsl{max-height:65vh;overflow:auto;line-height:
 @media (max-width:760px){.side .me{margin-top:0}#sv{display:none}}
 .plv th{background:#fff}[data-th=dark] .plv th{background:#282828}
 .gate{background:#fff;color:var(--ink)}[data-th=dark] .gate{background:#282828;color:#fff;border-color:#3A3A3A}
+</style><style>.aiup{display:block;border:1.5px dashed var(--ln);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:13.5px;font-weight:600;cursor:pointer}.aiup input{display:block;margin-top:6px;font-size:13px}.aie{color:#B3261E;background:#FDECEA}[data-th=dark] .aie{background:#3A1E1E;color:#FFB4AB}.aim button:disabled,.aif button:disabled{opacity:.5;cursor:default}
 </style><style id="big">
 /* বড় স্ক্রিনে পুরো জায়গা জুড়ে */
 @media(min-width:1051px){.main>*{max-width:none}.cards{max-height:none}}
@@ -216,27 +217,31 @@ const COMP=[
 const cmpOf=p=>COMP.find(([g,m])=>(!g||g===p.g)&&(m instanceof RegExp?m.test(p.c==='Basic'?p.t:p.c):m===p.c)),CO=new Set();
 const comp=p=>{const m=cmpOf(p);if(!m)return'';const o=CO.has(p.id);return`<div class="comp${o?'':' shut'}"><button class="ctg" data-cmp="${p.id}" aria-expanded="${o}"><span aria-hidden="true">💡</span>প্রতিযোগীর রেফারেন্স (আইডিয়া)<i aria-hidden="true">▼</i></button>${o?`<p>${es(m[2])} <span class="cpl">${m[3].map(n=>`<a href="${CP[n]}" target="_blank" rel="noopener noreferrer">${n} ↗</a>`).join('')}</span></p>`:''}</div>`};
 
-// ---- AI সাজেশন (প্রিভিউ: লেখাগুলো নমুনা, আসল AI পরে Apps Script থেকে Claude API দিয়ে আসবে) ----
-const MOOD=['মজার','মোটিভেশনাল','তথ্যমূলক','অফার / জরুরি','সিরিয়াস'],HT={ETP:'#ETestPaper #SSC2027 #HSC2027',AA:'#AdmissionAssistant #ভর্তি_পরীক্ষা',Protiva:'#প্রতিভা #পড়াশোনা'},APP={ETP:'E-Test Paper অ্যাপে',AA:'Admission Assistant অ্যাপে',Protiva:'প্রতিভা অ্যাপে'};
-const AIS={m:0,f:'cap',i:0,src:'out',n:0};
-const capOpts=(p,m)=>{const t=p.t,a=APP[p.g],h=HT[p.g];return[
- [`${t} 😅\nসত্যি বলো, তোমার সাথেও হয়েছে তো?\nকমেন্টে একটা 😂 দিয়ে যাও।`,`এটা দেখে যদি নিজের কথা মনে পড়ে, তুমি একা না 🙃\n${t}\nবন্ধুকে ট্যাগ করো, যে ঠিক এমন।`,`${t}\nপড়তে বসার আগে: ১০ মিনিট রিল।\nপড়তে বসার পরে: আরও ১০ মিনিট রিল 📱\nচলো, আজ উল্টোটা করি।`,`কেউ জিজ্ঞেস করেনি, তবু বলি 😌\n${t}\n${a} একবার ঢুঁ মেরে দেখো।`,`${t} 🤭\nলাইক দাও যদি মিলে যায়, শেয়ার দাও যদি বন্ধুর সাথে মিলে যায়।`],
- [`${t}\nআজ একটু, কাল একটু, এভাবেই বড় কিছু হয় 💪\n${a} প্রতিদিন ১০ মিনিট প্র্যাকটিস করো।`,`তুমি যতটা ভাবো, তার চেয়ে অনেক বেশি পারো ✨\n${t}\nআজকের ছোট চেষ্টাটা বাদ দিয়ো না।`,`${t}\nযে থামে না, সে-ই পৌঁছায় 🚀\nআজ কোন অধ্যায় শেষ করলে? কমেন্টে লেখো।`,`ভুল হবে, আবার ঠিকও হবে 🌱\n${t}\nশুধু চেষ্টাটা চালিয়ে যাও।`,`${t}\nপরীক্ষার দিন তুমি নিজেকে ধন্যবাদ দেবে, আজ শুরু করার জন্য 🙌`],
- [`${t}\nজানো কি? ছোট ছোট প্র্যাকটিস টেস্ট পড়া মনে রাখতে সবচেয়ে বেশি কাজে দেয় 📚\n${a} অধ্যায় ধরে প্র্যাকটিস করো।`,`📌 ${t}\n৩টি জিনিস মনে রাখো:\n১. প্রতিদিন অল্প হলেও পড়ো\n২. ভুলগুলো আলাদা করে দেখো\n৩. সময় ধরে প্র্যাকটিস করো`,`${t}\nপুরো তথ্য ছবিতে দেওয়া আছে 👆\nকাজে লাগলে সেভ করে রাখো।`,`${t}\nএই তথ্যটা তোমার বন্ধুরও কাজে লাগতে পারে, শেয়ার করে দাও 🔁`,`ℹ️ ${t}\nআরও এমন তথ্য পেতে পেজটি ফলো করো।`],
- [`⏰ সময় কম!\n${t}\n${a} এখনই দেখে নাও, অফার শেষ হওয়ার আগে।`,`🔥 ${t}\nআজই শেষ সুযোগ।\nলিংক কমেন্টে।`,`${t}\nযারা দেরি করবে, তারা মিস করবে 😮\n${a} এখনই শুরু করো।`,`🎁 ${t}\nসীমিত সময়ের জন্য।\nবিস্তারিত জানতে ইনবক্সে "অফার" লেখো।`,`${t}\nআর মাত্র কয়েক দিন ⏳\nআজই নিজের জায়গাটা নিশ্চিত করো।`],
- [`${t}\nবিস্তারিত তথ্য ছবিতে দেওয়া হলো।`,`${t}\nপ্রয়োজনীয় তথ্য জেনে নিন এবং প্রস্তুতি নিন।`,`${t}\nআরও তথ্যের জন্য ${a} দেখুন।`,`${t}\nআপনার প্রস্তুতির জন্য শুভকামনা।`,`${t}\nনিয়মিত আপডেট পেতে পেজটি ফলো করুন।`]][m].map(x=>x+'\n\n'+h)};
-const imgOpts=(p,m)=>{const t=p.t,a=APP[p.g].replace(' অ্যাপে','');const H=[['এটা কি তুমি? 😅','আমাদের সবার গল্প','তুমি একা না!'],['আজ থেকেই শুরু','তুমি পারবে','এক ধাপ এগিয়ে'],['জেনে রাখো','৩টি দরকারি তথ্য','এক নজরে'],['সীমিত সময়!','আজই শেষ সুযোগ','মিস করো না'],['গুরুত্বপূর্ণ তথ্য','জেনে নিন','প্রস্তুতির জন্য']][m];
- const C=[['কমেন্টে বলো 😂','বন্ধুকে ট্যাগ করো'],['আজই প্র্যাকটিস শুরু করো','অ্যাপ নামাও, শুরু করো'],['সেভ করে রাখো','অ্যাপে আরও জানো'],['এখনই নাও','লিংক কমেন্টে'],['বিস্তারিত অ্যাপে','পেজটি ফলো করুন']][m];
- return[0,1,2,3].map(k=>({Headline:H[k%3],Title:t,'মূল লেখা':k%2?'• অধ্যায় ধরে প্র্যাকটিস\n• ভুল প্রশ্ন আবার দেখা\n• সময় ধরে মডেল টেস্ট':'ছবির মাঝখানে বড় করে একটি লাইন, নিচে ছোট করে ব্যাখ্যা।',CTA:C[k%2],'লোগো':a}))};
-const aiView=()=>{const p=A[AIS.i],cap=AIS.f==='cap',o=cap?capOpts(p,AIS.m):imgOpts(p,AIS.m),has={out:!!p.out,ref:!!p.ref};
+// ---- AI সাজেশন: Apps Script-এর aiSuggest (Google Gemini) ----
+const MOOD=['মজার','মোটিভেশনাল','তথ্যমূলক','অফার / জরুরি','সিরিয়াস'];
+const AIS={m:0,f:'cap',i:0,src:'out',o:[],busy:false,err:'',saw:'',img:null,run:0};
+const aiErr=e=>{const m=String(e&&e.message||e);return m.includes('no_ai_key')?'AI এখনো চালু হয়নি: Apps Script-এ Gemini key বসানো বাকি।':m.includes('ai_quota')?'আজকের ফ্রি সীমা শেষ বা খুব দ্রুত চাপা হয়েছে। এক মিনিট পরে, নয়তো কাল আবার চেষ্টা করো।':m.includes('ai_busy')?'এক মিনিটে অনেকবার চাপা হয়েছে, একটু পরে আবার চেষ্টা করো।':m.includes('ai_key_bad')?'Gemini key কাজ করছে না, key-টা আবার দেখতে হবে।':m.includes('ai_failed')?'AI এবার উত্তর দিতে পারেনি, আবার চেষ্টা করো।':errText(e)};
+const aiRun=async()=>{const p=A[AIS.i],run=++AIS.run;Object.assign(AIS,{busy:true,err:'',o:[],saw:''});aiDraw();
+ const req={field:AIS.f,page:p.g,title:p.t,category:p.c,idea:p.idea,visual:p.v,caption:p.cap,mood:AIS.m,src:AIS.src,link:AIS.src==='out'?p.out:AIS.src==='ref'?p.ref:'',image:AIS.src==='up'&&AIS.img?{data:AIS.img.data,mime:AIS.img.mime}:null};
+ try{const r=await api('aiSuggest',tk(),req);if(run!==AIS.run)return;AIS.o=r.options||[];AIS.saw=r.saw||'';if(!AIS.o.length)AIS.err='AI কোনো লেখা দেয়নি, আবার চেষ্টা করো।'}
+ catch(e){if(run!==AIS.run)return;if(isAuth(e)){$('#dlg').close();return gate('আবার পাসওয়ার্ড দাও')}AIS.err=aiErr(e)}
+ AIS.busy=false;if($('#dlg').open&&$('#dlg').className==='aid')aiDraw()};
+const imgRow=x=>({Headline:x.headline,Title:x.title,'মূল লেখা':x.body,CTA:x.cta});
+const aiView=()=>{const p=A[AIS.i],cap=AIS.f==='cap',has={out:!!p.out,ref:!!p.ref};
+ const list=AIS.busy?`<p class="ain">✨ লেখা হচ্ছে… ৩০ সেকেন্ড থেকে ১ মিনিট লাগতে পারে।</p>`:AIS.err?`<p class="ain aie">${es(AIS.err)}</p>`:
+  `<ol class="aio">${AIS.o.map((x,k)=>`<li><div class="aix">${cap?es(x).replace(/\n/g,'<br>'):Object.entries(imgRow(x)).map(([a,b])=>`<div><b>${a}</b><span>${es(b).replace(/\n/g,'<br>')}</span></div>`).join('')}</div><button class="aiu" data-aiuse="${k}">বসাও</button></li>`).join('')}</ol>`;
  return`<div class="ph"><h2><span aria-hidden="true">✨</span> ${cap?'ক্যাপশন':'Image content'} সাজেশন · ${p.no}</h2><button data-x>বন্ধ করো</button></div>
- <p class="ain">এখনো নমুনা লেখা: আসল AI (ছবি দেখে লেখা) চালু হবে Claude API key বসানোর পর। বসালে বক্সে সেভ হবে, পরে হাতে বদলানো যাবে।</p>
  <div class="aisrc"><b>কী দেখে লিখবে</b>${[['out','Drive আউটপুট'],['ref','রেফারেন্স'],['up','স্ক্রিনশট দাও']].map(([k,n])=>`<button data-aisrc="${k}" aria-pressed="${AIS.src===k}">${n}${k!=='up'&&!has[k]?' (লিংক নেই)':''}</button>`).join('')}<span>+ ক্যাটাগরি "${es(p.c)}", টাইটেল আর ${NM[p.g]}-এর লেখার ধরন</span></div>
- <div class="aim" role="group" aria-label="মুড">${MOOD.map((n,k)=>`<button data-aimood="${k}" aria-pressed="${AIS.m===k}">${n}</button>`).join('')}</div>
- <ol class="aio">${o.map((x,k)=>`<li><div class="aix">${cap?es(x).replace(/\n/g,'<br>'):Object.entries(x).map(([a,b])=>`<div><b>${a}</b><span>${es(b).replace(/\n/g,'<br>')}</span></div>`).join('')}</div><button class="aiu" data-aiuse="${k}">বসাও</button></li>`).join('')}</ol>
- <div class="aif"><button data-aimore>🔄 আবার লেখো</button><small>বসানোর পর বক্সে হাতে বদলানো যাবে। প্রতিবার লেখাতে খরচ হয়।</small></div>`};
+ ${AIS.src==='up'?`<label class="aiup">${AIS.img?'✅ '+es(AIS.img.name)+' · অন্য ছবি দিতে চাপো':'ছবি বা স্ক্রিনশট বেছে নাও'}<input type="file" id="aifile" accept="image/png,image/jpeg,image/webp"></label>`:''}
+ <div class="aim" role="group" aria-label="মুড">${MOOD.map((n,k)=>`<button data-aimood="${k}" aria-pressed="${AIS.m===k}"${AIS.busy?' disabled':''}>${n}</button>`).join('')}</div>
+ ${list}
+ ${AIS.saw&&!AIS.busy?`<p class="ain">ছবি দেখে লিখেছে: ${es(AIS.saw)}</p>`:!AIS.busy&&!AIS.err&&AIS.src!=='up'&&!has[AIS.src]?`<p class="ain">লিংক নেই, তাই শুধু টাইটেল আর ক্যাটাগরি দেখে লিখেছে।</p>`:''}
+ <div class="aif"><button data-aimore${AIS.busy?' disabled':''}>🔄 আবার লেখো</button><small>Gemini দিয়ে লেখা। বসানোর পর বক্সে হাতে বদলানো যাবে।</small></div>`};
 const aiDraw=()=>{$('#dlg').innerHTML=aiView()};
-const aiText=x=>AIS.f==='cap'?x:Object.entries(x).filter(([a])=>a!=='লোগো').map(([a,b])=>a+': '+b).join('\n');
+const aiText=x=>AIS.f==='cap'?x:Object.entries(imgRow(x)).filter(([,b])=>b).map(([a,b])=>a+': '+b).join('\n');
+// স্ক্রিনশট ছোট করে (সর্বোচ্চ ১২৮০px, JPEG) পাঠাই
+const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85).split(',')[1])};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u});
+document.addEventListener('change',async e=>{if(e.target.id!=='aifile'||!e.target.files[0])return;const f=e.target.files[0];try{AIS.img={data:await shrink(f),mime:'image/jpeg',name:f.name};aiRun()}catch{toast('ছবিটা খোলা গেল না')}});
 
 // ---- দিনের সব কাজ এক WhatsApp মেসেজে (পেজ ধরে) ----
 const ADM=(()=>{try{return JSON.parse(localStorage.getItem('demo-admin')||'{}')}catch{return{}}})();
@@ -279,11 +284,11 @@ if('swap'in x){const p=A[x.i],k=x.swap,o=k==='ref'?'out':'ref';[p[k],p[o]]=[p[o]
 if('wad'in x){$('#dlg').className='wam';waDraw();$('#dlg').showModal();return}
 if('wago'in x){if(!day(sel).some(p=>okU(p.out)&&WSEL[p.id]!==false))return toast('পাঠানোর মতো কোনো লিংক নেই');window.open('https://wa.me/?text='+encodeURIComponent(waMsg()),'_blank','noopener');return}
 if('wacp'in x){navigator.clipboard?.writeText(waMsg()).then(()=>toast('কপি হয়েছে'),()=>toast('কপি হয়নি'));return}
-if('ai'in x){Object.assign(AIS,{f:x.ai,i:+x.i,m:0,src:A[+x.i].out?'out':A[+x.i].ref?'ref':'up'});$('#dlg').className='aid';aiDraw();$('#dlg').showModal();return}
-if('aimood'in x){AIS.m=+x.aimood;aiDraw();return}
-if('aisrc'in x){AIS.src=x.aisrc;aiDraw();if(x.aisrc==='up')toast('ছবি দেওয়া AI চালু হলে কাজ করবে');return}
-if('aimore'in x){AIS.m=(AIS.m+1)%MOOD.length;aiDraw();return toast('অন্য মুডের লেখা দেখাচ্ছি')}
-if('aiuse'in x){const p=A[AIS.i],o=AIS.f==='cap'?capOpts(p,AIS.m):imgOpts(p,AIS.m);p[AIS.f]=aiText(o[+x.aiuse]);save(p,AIS.f,1);$('#dlg').close();const c=document.querySelector(`[data-ai="${AIS.f}"][data-i="${AIS.i}"]`).closest('.card'),t=document.createElement('div');t.innerHTML=card(p);c.replaceWith(t.firstChild);return toast('বসানো হয়েছে')}
+if('ai'in x){Object.assign(AIS,{f:x.ai,i:+x.i,m:0,src:A[+x.i].out?'out':A[+x.i].ref?'ref':'up',img:null});$('#dlg').className='aid';$('#dlg').showModal();if(AIS.src==='up'){AIS.o=[];AIS.err='';AIS.busy=false;aiDraw()}else aiRun();return}
+if('aimood'in x){AIS.m=+x.aimood;if(AIS.src==='up'&&!AIS.img){aiDraw();return}aiRun();return}
+if('aisrc'in x){AIS.src=x.aisrc;if(x.aisrc==='up'&&!AIS.img){AIS.run++;Object.assign(AIS,{busy:false,err:'',o:[],saw:''});aiDraw();return}aiRun();return}
+if('aimore'in x){aiRun();return}
+if('aiuse'in x){const p=A[AIS.i],o=AIS.o;if(!o[+x.aiuse])return;p[AIS.f]=aiText(o[+x.aiuse]);save(p,AIS.f,1);$('#dlg').close();const c=document.querySelector(`[data-ai="${AIS.f}"][data-i="${AIS.i}"]`).closest('.card'),t=document.createElement('div');t.innerHTML=card(p);c.replaceWith(t.firstChild);return toast('বসানো হয়েছে')}
 if('cmp'in x){const i=+x.cmp;CO.has(i)?CO.delete(i):CO.add(i);const c=b.closest('.card'),t=document.createElement('div');t.innerHTML=card(A[i]);c.replaceWith(t.firstChild);document.querySelector(`[data-cmp="${i}"]`).focus();return}
 if('th'in x){const t=document.documentElement.dataset.th==='dark'?'light':'dark';document.documentElement.dataset.th=t;try{localStorage.setItem('demo-th',t)}catch{}draw();$('[data-th].thb').focus({preventScroll:true});return}
 if('d'in x)sel=+x.d;else if('g'in x){g=x.g;lsS('cc-jan-page',g)}else if('s'in x){A[x.i].s=+x.s;save(A[x.i],'s',1)}else if('new'in x){b.disabled=true;addTo(g,sel,{}).then(c=>{draw();const cs=$('.cards');cs.scrollLeft=cs.scrollWidth;const t=document.querySelector(`.ttl[data-i="${c.id}"]`);if(t){t.focus();t.select()}}).catch(er=>{b.disabled=false;toast(errText(er))});return}else if('l'in x){const l=L[g][x.l];if(!l.u)edit(+x.l);else window.open(l.u,'_blank','noopener');return}else if('open'in x){window.open(A[x.i][x.open],'_blank','noopener');return}else if('wa'in x){const p=A[x.i];window.open('https://wa.me/?text='+encodeURIComponent(NM[p.g]+' '+p.no+'\n'+p.t+'\n'+p.out),'_blank','noopener');return}else if('pv'in x){const p=A[x.i],u=p[x.pv],v=pvOf(u);$('#dlg').className='pvd';$('#dlg').innerHTML=`<div class="ph"><h2>${p.no} · ${x.pv==='ref'?'রেফারেন্স':'আউটপুট'} · ${v.n}</h2><button data-open="${x.pv}" data-i="${p.id}">খুলুন ↗</button><button data-x>বন্ধ করো</button></div>${v.x?`<div class="pvx"><p>এই সাইট নিজের পাতা অন্য জায়গায় দেখাতে দেয় না, তাই এখানে প্রিভিউ হয় না।</p><p>Pinterest পিন, Facebook পোস্ট/ভিডিও/পেজ, Behance, Instagram, YouTube, Drive আর সরাসরি ছবির লিংক এখানে দেখা যায়।</p><button data-open="${x.pv}" data-i="${p.id}">নতুন ট্যাবে খুলুন ↗</button></div>`:v.e?`<iframe class="${v.w||''}" src="${es(v.e)}" title="প্রিভিউ" allowfullscreen></iframe>`:`<img src="${es(v.i)}" alt="প্রিভিউ">`}`;$('#dlg').showModal();return}else if('x'in x){$('#dlg').close();return}else if('ed'in x)return edit(+x.ed,x.z);

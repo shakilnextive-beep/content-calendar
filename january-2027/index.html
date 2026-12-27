@@ -162,6 +162,218 @@ dialog.hsd{width:min(620px,96vw)}.hsl{max-height:65vh;overflow:auto;line-height:
 @media(min-width:1500px){.main{zoom:1.1}}
 @media(min-width:1750px){.main{zoom:1.2}}
 @media(min-width:2100px){.main{zoom:1.32}}
+</style><style id="glass">
+/* ===== Glass + Animated (২৭ ডিসেম্বর ২০২৬) ===== */
+html{background:#eef0f6}html body{background:transparent}
+.gblobs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.gblobs i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;transition:background .6s}
+.gblobs i:nth-child(1){width:48vw;height:48vw;left:-10vw;top:-16vw;background:var(--gc,#2E73B8);animation:gdrift 20s ease-in-out infinite}
+.gblobs i:nth-child(2){width:38vw;height:38vw;right:-8vw;top:18vh;background:#7fd8c8;animation:gdrift 24s ease-in-out infinite reverse}
+.gblobs i:nth-child(3){width:44vw;height:44vw;left:30vw;bottom:-22vw;background:#b9a3ff;animation:gdrift 28s ease-in-out infinite}
+@keyframes gdrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.08)}}
+#root{position:relative;z-index:1}
+.app,.app.v3{background:transparent!important}
+.gl,.app .card,.app .sx,.app .days,.app.v3 .side,.app .top .r button:not(.wad),.app .vnav,.cv-box{-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+/* সাইডবার */
+.app.v3 .side{background:rgba(255,255,255,.55);color:var(--ink);border-right:1px solid rgba(255,255,255,.75)}
+.app.v3 .hdg{color:var(--ink)}
+.app.v3 .side h2,.app.v3 .side .hd h2{color:var(--mut)}
+.app.v3 .pg{color:var(--ink)}
+.app.v3 .pg:hover,.app.v3 .ln:hover,.app.v3 .hd button:hover{background:rgba(0,0,0,.05);color:var(--ink)}
+.app.v3 .side .pg[aria-pressed=true]{background:rgba(255,255,255,.85);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--c),0 2px 10px rgba(0,0,0,.06)}
+.app.v3 .pg small,.app.v3 .side .pg[aria-pressed=true] small,.app.v3 .ln em{color:var(--mut)}
+.app.v3 .ln .ed,.app.v3 .hd button{color:var(--mut)}
+.app.v3 .ln svg.o{color:var(--c)!important}.app.v3 .ln .nm{color:var(--ink)}
+.app.v3 .plan{background:rgba(255,255,255,.65);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)}.app.v3 .plan:hover{background:#fff}.app.v3 .plan small{color:var(--mut)}
+.app.v3 .side .me{color:var(--mut)}.app.v3 .side .me select{border-color:var(--ln);background:rgba(255,255,255,.6)}
+.app.v3 .addl{border-color:#AEBAC3;color:var(--ink)}
+.app .side .pg[aria-pressed=true] img{box-shadow:0 0 0 2px var(--c)}
+/* উপরের সারি */
+.app .top .r button:not(.wad){background:rgba(255,255,255,.7);border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)}
+.app .top .r button.wad{border-radius:99px}
+.vnav{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9);flex:none}
+.vnav button{min-height:34px;padding:0 14px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mut);text-align:center}
+.vnav button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+/* মাসের হিসাব */
+.app .sx{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);border-left:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 6px 24px rgba(31,38,135,.06)}
+/* তারিখের সারি */
+.app .days{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.85);border-radius:14px;padding:4px}
+.app .days button{color:var(--ink);font-weight:700;transition:background .2s,box-shadow .2s}
+.app .days button.past{color:var(--mut)}
+.app .days button:hover{background:rgba(255,255,255,.9)}
+.app .days [aria-pressed=true]{background:#fff!important;color:var(--ink)!important;box-shadow:0 2px 10px rgba(0,0,0,.14)}
+.app .days .now{box-shadow:inset 0 0 0 1.5px var(--c)}
+.app .dt i{width:6px;height:6px;background:#a3a3aa}.app .dt .s1{background:#ff9f0a}.app .dt .s2{background:#0a84ff}.app .dt .s3{background:#30b350}
+.plv i.s1{background:#ff9f0a}.plv i.s2{background:#0a84ff}.plv i.s3{background:#30b350}
+.dleg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);padding:0 6px;flex:none}
+.dleg span{display:inline-flex;align-items:center;gap:6px}.dleg i{width:8px;height:8px;border-radius:50%}
+.dleg em{margin-left:auto;font-style:normal}
+/* কার্ড */
+.app .card{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);border-radius:20px;box-shadow:0 8px 32px rgba(31,38,135,.08);transition:transform .25s,box-shadow .25s}
+.app .card:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(31,38,135,.13)}
+.app .card header{background:transparent;color:var(--ink);padding:12px 14px 6px}
+.app .num{color:var(--c);font-size:28px;display:flex;align-items:center;gap:8px}
+.app .num:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);animation:gpulse 2.4s ease-in-out infinite}
+@keyframes gpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 45%,transparent)}50%{box-shadow:0 0 0 5px transparent}}
+.app .cat{background:rgba(0,0,0,.05);color:var(--ink);border-radius:99px;padding:0 12px}
+.app .ttl:hover{background:rgba(0,0,0,.04)}.app .ttl:focus{background:#fff}
+.app .ta{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.04)}
+.app .fh .aib span{display:inline-block;animation:gshim 3s ease-in-out infinite}
+@keyframes gshim{0%,100%{transform:none;filter:none}50%{transform:scale(1.2) rotate(15deg);filter:hue-rotate(60deg)}}
+/* স্ট্যাটাস বোতাম: বিন্দুর রঙে */
+.app .stp{background:rgba(0,0,0,.05);border-radius:10px;padding:2px;gap:2px}
+.app .stp button,.app .stp button:first-child,.app .stp button:last-child{background:transparent;border-radius:8px;transition:background .25s,color .25s}
+.app .stp button:hover{background:rgba(255,255,255,.7)}
+.app .stp .on{background:transparent;color:var(--mut)}
+.app .stp [aria-pressed=true]{color:#fff!important;font-weight:700}
+.app .stp [aria-pressed=true][data-s="0"]{background:#8e8e93!important}.app .stp [aria-pressed=true][data-s="1"]{background:#ff9f0a!important}
+.app .stp [aria-pressed=true][data-s="2"]{background:#0a84ff!important}.app .stp [aria-pressed=true][data-s="3"]{background:#30b350!important}
+.cards.anim .card{animation:gup .5s cubic-bezier(.2,.8,.2,1) both}
+.cards.anim .card:nth-child(2){animation-delay:.06s}.cards.anim .card:nth-child(3){animation-delay:.12s}.cards.anim .card:nth-child(n+4){animation-delay:.18s}
+@keyframes gup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* ক্যালেন্ডার পেজ */
+.main.calv .sts,.main.calv .days,.main.calv .dleg,.main.calv .cards{display:none}
+.cv{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:272px minmax(0,1fr);gap:16px;align-items:start;padding-bottom:6px}
+.cv>*,.cv-l>*{min-width:0}.cv-l{display:flex;flex-direction:column;gap:14px}
+.cv-box{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);border-radius:20px;box-shadow:0 8px 32px rgba(31,38,135,.07);padding:16px;animation:gup .45s cubic-bezier(.2,.8,.2,1) both}
+.cv-t{display:block;font:700 15px var(--hd);margin-bottom:10px}
+.cv-mg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cv-mg .wd{font-size:11px;color:var(--mut);padding-bottom:4px}
+.cv-mg button{height:36px;border-radius:9px;font-size:12.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}
+.cv-mg button:hover{background:rgba(255,255,255,.8)}.cv-mg button.inw{background:rgba(255,255,255,.6)}
+.cv-mg button.td>span:first-child{background:var(--ink);color:#fff;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-weight:700}
+.cv-mg .dt{gap:2px}.cv-mg .dt i{width:4px;height:4px}
+.cv-row{display:flex;align-items:center;gap:10px;font-size:13px;padding:4px 0}
+.cv-row i{width:10px;height:10px;border-radius:4px;flex:none}.cv-row span{margin-left:auto;color:var(--mut);font-size:12px}
+.cv-bar{display:flex;height:8px;border-radius:8px;overflow:hidden;margin-top:10px;background:rgba(0,0,0,.06)}
+.cv-wh{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.cv-wh button{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.75);font-size:18px;line-height:1;text-align:center}
+.cv-wh b{font:700 20px var(--hd);margin-left:4px}
+.cv-sc{overflow-x:auto}
+.cv-wg{display:grid;grid-template-columns:58px repeat(7,minmax(104px,1fr));min-width:800px}
+.cv-hd{text-align:center;padding:4px 0 10px;font-size:12px;color:var(--mut)}
+.cv-hd b{display:block;font:600 22px/1.2 var(--hd);color:var(--ink)}
+.cv-hd.td,.cv-hd.td b{color:var(--c)}
+.cv-rl{font-size:11.5px;color:var(--mut);padding:10px 6px 0 0;text-align:right;border-top:1px solid rgba(0,0,0,.07)}
+.cv-c{border-top:1px solid rgba(0,0,0,.07);border-left:1px solid rgba(0,0,0,.07);padding:5px;min-height:104px}
+.cv-c.td{background:color-mix(in srgb,var(--c) 6%,transparent)}
+.cv-c.off{background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(0,0,0,.04) 6px 7px)}
+.cv-ev{display:flex;flex-direction:column;gap:3px;width:100%;height:100%;border-radius:10px;padding:8px 9px;border-left:3px solid var(--k);background:color-mix(in srgb,var(--k) 14%,rgba(255,255,255,.5));font-size:11.5px;text-align:left;transition:transform .15s;animation:gup .4s cubic-bezier(.2,.8,.2,1) both}
+.cv-ev:hover{transform:translateY(-1px)}
+.cv-ev b{font-size:12.5px;font-weight:600;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cv-ev em{font-style:normal;color:var(--mut)}.cv-ev strong{margin-top:auto;font-weight:700;color:var(--k)}
+@media(max-width:1180px){.cv{grid-template-columns:1fr}.cv-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){.cv-l{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1050px){.cv{overflow:visible}.vnav button{min-height:44px}.top{flex-wrap:wrap}}
+/* ডার্ক থিম */
+html[data-th=dark]{background:#0b0b0f}
+html[data-th=dark] .gblobs i{opacity:.28}
+html[data-th=dark] .main{background:transparent!important}
+html[data-th=dark] .app.v3 .side{background:rgba(28,28,32,.55);color:#E6E6E6;border-right-color:rgba(255,255,255,.08)}
+html[data-th=dark] .app.v3 .side .pg[aria-pressed=true]{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1.5px var(--c)}
+html[data-th=dark] .app.v3 .pg,html[data-th=dark] .app.v3 .ln .nm,html[data-th=dark] .app.v3 .hdg{color:#fff}
+html[data-th=dark] .app.v3 .pg:hover,html[data-th=dark] .app.v3 .ln:hover,html[data-th=dark] .app.v3 .hd button:hover{background:rgba(255,255,255,.07);color:#fff}
+html[data-th=dark] .app.v3 .plan{background:rgba(255,255,255,.07);color:#fff;box-shadow:none}
+html[data-th=dark] .app.v3 .side .me select{background:transparent}
+html[data-th=dark] .app .top .r button:not(.wad),html[data-th=dark] .vnav{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+html[data-th=dark] .vnav button[aria-pressed=true]{background:rgba(255,255,255,.18);color:#fff}
+html[data-th=dark] .app .sx,html[data-th=dark] .app .card,html[data-th=dark] .cv-box{background:rgba(30,30,34,.6);border-color:rgba(255,255,255,.08);box-shadow:0 8px 32px rgba(0,0,0,.35)}
+html[data-th=dark] .app .days{background:rgba(30,30,34,.6);border-color:rgba(255,255,255,.08)}
+html[data-th=dark] .app .days [aria-pressed=true]{background:rgba(255,255,255,.18)!important;color:#fff!important}
+html[data-th=dark] .app .days button:hover,html[data-th=dark] .cv-mg button:hover,html[data-th=dark] .cv-mg button.inw{background:rgba(255,255,255,.08)}
+html[data-th=dark] .app .dt i{background:#636366}html[data-th=dark] .app .dt .s1{background:#ffb340}html[data-th=dark] .app .dt .s2{background:#409cff}html[data-th=dark] .app .dt .s3{background:#30d158}
+html[data-th=dark] .app .card header{background:transparent}
+html[data-th=dark] .app .cat{background:rgba(255,255,255,.08);color:#fff}
+html[data-th=dark] .app .ta{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.06)}html[data-th=dark] .app .ttl:focus{background:#000}
+html[data-th=dark] .app .stp{background:rgba(255,255,255,.06)}html[data-th=dark] .app .stp button:hover{background:rgba(255,255,255,.08)}
+html[data-th=dark] .cv-mg button.td>span:first-child{background:#fff;color:#000}
+html[data-th=dark] .cv-rl,html[data-th=dark] .cv-c{border-color:rgba(255,255,255,.08)}
+html[data-th=dark] .cv-ev{background:color-mix(in srgb,var(--k) 24%,transparent)}
+html[data-th=dark] .cv-wh button{background:rgba(255,255,255,.08)}
+@media(prefers-reduced-motion:reduce){.gblobs i,.app .num:before,.app .fh .aib span,.cards.anim .card,.cv-box,.cv-ev{animation:none!important}.app .card,.app .card:hover{transition:none;transform:none}}
+/* ===== combo preview-এর মতো মিনিমাল (v2) ===== */
+html body,html body button,html body input,html body select,html body textarea,html body dialog{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",var(--f),"Hind Siliguri",sans-serif}
+:root{--gfill:rgba(255,255,255,.55);--gfill2:rgba(120,120,128,.12);--gln:rgba(255,255,255,.7);--gtx2:#6e6e73;--gtx3:#a1a1a6;--gblue:#0071e3}
+html[data-th=dark]{--gfill:rgba(255,255,255,.07);--gfill2:rgba(255,255,255,.08);--gln:rgba(255,255,255,.1);--gtx2:#98989d;--gtx3:#636366;--gblue:#0a84ff}
+/* সাইডবার */
+@media(min-width:1051px){.app.v3{grid-template-columns:248px minmax(0,1fr)}.app.v3 .side{padding:18px 12px;gap:2px}}
+.app.v3 .hdg{display:flex;font-size:15px;padding:2px 8px 14px}.app.v3 .hdg b{width:26px;height:26px;border-radius:7px;background:var(--ink);color:#fff;font-size:12px}
+html[data-th=dark] .app.v3 .hdg b{background:#fff;color:#000}
+.app.v3 .plan{background:transparent;box-shadow:none;padding:7px 10px;margin:0 0 6px;font-size:13.5px;font-weight:500}.app.v3 .plan:hover{background:rgba(0,0,0,.05)}
+.app.v3 .plan svg{width:16px;height:16px}.app.v3 .plan small{font-size:11.5px}
+.app.v3 .pg{min-height:36px;padding:6px 10px;border-radius:8px;font-size:13.5px;font-weight:500;gap:10px}
+.app .side .pg img,.app .side .pg[aria-pressed=true] img{width:22px!important;height:22px!important;border-radius:6px;box-shadow:none!important}
+.app.v3 .side .pg[aria-pressed=true]{background:rgba(255,255,255,.65);box-shadow:none;font-weight:600}
+html[data-th=dark] .app.v3 .side .pg[aria-pressed=true]{background:rgba(255,255,255,.1);box-shadow:none}
+.app.v3 .pg small{font-size:12px;color:var(--gtx3);font-weight:400}
+.app.v3 .side h2,.app.v3 .side .hd h2{font-size:11.5px;font-weight:600;color:var(--gtx3)}
+.app.v3 .ln>button:first-child{min-height:34px;font-size:13.5px;font-weight:400}.app.v3 .ln>button:first-child svg{width:17px;height:17px}
+.app.v3 .hd button{font-size:12px;color:var(--gtx3)}
+/* উপরের সারি */
+.app .top{align-items:flex-end;flex-wrap:wrap;gap:14px}
+.app .top h1{display:flex;flex-direction:column-reverse;font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-stretch:normal}
+.app .top h1 small{margin:0 0 4px;font-size:14px;font-weight:500;color:var(--gtx2)}
+.app .vnav{align-self:center}
+.app .top .r{align-items:center;gap:8px}
+.app .top .r button,.app .top .r button.wad{min-height:32px;height:32px;padding:0 14px;border-radius:999px!important;font-size:13px;font-weight:500;background:rgba(255,255,255,.6)!important;color:var(--ink)!important;border:1px solid var(--gln)!important;box-shadow:0 8px 24px rgba(31,38,135,.06)}
+.app .top .r button.wad{color:#28a745!important}.app .top .r button.wad svg{width:15px;height:15px}
+.app .top .r button[data-new]{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
+.app .top .r .thb{width:32px;padding:0!important;justify-content:center;font-size:0!important;gap:0}.app .top .r .thb svg{width:15px;height:15px}
+html[data-th=dark] .app .top .r button,html[data-th=dark] .app .top .r button.wad{background:rgba(255,255,255,.08)!important;color:#fff!important}
+html[data-th=dark] .app .top .r button.wad{color:#30d158!important}
+html[data-th=dark] .app .top .r button[data-new]{background:#fff!important;color:#000!important}
+/* মাসের হিসাব: বার সহ */
+.app .sts{gap:12px}
+.app .sx{display:block;padding:14px 16px;border-radius:16px}
+.app .sx .i,.app .sx small{display:none}
+.app .sx span{font-size:12px;color:var(--gtx2);font-weight:400}
+.app .sx b{font:600 24px/1.3 -apple-system,BlinkMacSystemFont,var(--f),sans-serif;letter-spacing:-.02em}
+.gbar{height:4px;border-radius:4px;background:var(--gfill2);margin-top:10px;overflow:hidden}.gbar i{display:block;height:100%;width:0;border-radius:4px;background:var(--c);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+/* তারিখ */
+.app .days{gap:4px;border-radius:12px}.app .days button{height:46px;border-radius:10px;font-size:14px}
+/* কার্ড */
+.app .cards{gap:18px}
+.app .card{padding:0}
+.app .card header{padding:18px 20px 4px;gap:2px 12px}
+.app .num{font-size:13px;font-weight:600;color:var(--gtx2);font-stretch:normal;gap:6px}
+.app .cat{font-size:12px;font-weight:500;color:var(--gtx2);background:var(--gfill);border:1px solid var(--gln);min-height:26px;padding:0 10px}
+.app .ttl{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.3;margin-top:4px}
+.app .bd{padding:8px 20px 18px;gap:14px}
+.app .fh{font-size:12px;font-weight:600;color:var(--gtx2);min-height:24px;margin-bottom:4px}
+.app .fh button{font-size:12.5px;font-weight:500;color:var(--gblue);min-height:24px;padding:0 4px;background:none!important}
+.app .fh .aib{color:var(--ink)!important}
+.app .fh .aib span{background:linear-gradient(135deg,#ff6b6b,#a06bff,#3aa0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.app .ta{background:var(--gfill);border:1px solid var(--gln);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.app .ta:focus{background:#fff;border-color:var(--c)}html[data-th=dark] .app .ta:focus{background:#1c1c1e}
+/* লিংক: iPhone-এর মতো তালিকা */
+.app .lks{display:flex;flex-direction:column;gap:0;background:var(--gfill);border:1px solid var(--gln);border-radius:12px;overflow:visible}
+.app .lks>*+*{border-top:1px solid rgba(0,0,0,.06)!important}html[data-th=dark] .app .lks>*+*{border-top-color:rgba(255,255,255,.08)!important}
+.app .lks .comp{order:3}
+.app .lk,.app .lk.ref,.app .lk.out{background:transparent;border:0;border-radius:0;padding:6px 8px 6px 12px;min-height:46px;align-items:center}
+.app .lk.bad{border-radius:0;border:0!important;border-left:0!important}
+.app .lk label{gap:2px 8px}.app .lk label input{flex-basis:auto;flex:1 1 100%;font-size:12.5px;color:var(--gtx2);padding-left:32px}
+.app .lk b,.app .lk.ref b,.app .lk.out b{font-size:13px;font-weight:500;color:var(--ink)}
+.app .lki{width:22px;height:22px;border-radius:6px;display:inline-grid!important;place-items:center;color:#fff!important;flex:none}
+.app .lk.ref .lki{background:#ff9f0a}.app .lk.out .lki{background:#30b350}.app .lk.bad .lki{background:#ff3b30}
+.app .lki svg{width:13px!important;height:13px!important;stroke:#fff}
+.app .lk button.t{border:0;background:none;color:var(--gblue);font-weight:500;font-size:12.5px;padding:0 6px}.app .lk button.t svg{display:none}
+.app .lk button.t:disabled{color:var(--gtx3)}
+.app .comp{background:transparent;border-radius:0;padding:4px 8px 4px 12px}
+.app .ctg{color:var(--ink);font-size:13px;font-weight:500;min-height:38px;gap:10px}
+.app .ctg>span:first-child{width:22px;height:22px;border-radius:6px;background:#af52de;display:inline-grid;place-items:center;font-size:12px}
+.app .ctg i{color:var(--gtx3)}
+html[data-th=dark] .app .comp{background:transparent}html[data-th=dark] .app .ctg{color:#fff}
+/* স্ট্যাটাস ও নিচের সারি */
+.app .stp{background:var(--gfill2);border-radius:10px;padding:3px}
+.app .stp button{min-height:30px;font-size:12.5px;color:var(--gtx2)}
+.app .ft{gap:8px}
+.app .ft select{height:32px;border-radius:9px;border:1px solid var(--gln);background:var(--gfill);font-size:12.5px;padding:0 8px}
+.app .ic{width:32px;height:32px;border-radius:9px;border:1px solid var(--gln);background:var(--gfill);color:var(--gtx2)}.app .ic svg{width:15px;height:15px}
+html[data-th=dark] .app .ft select{background:var(--gfill)}
+@media(max-width:1050px){.app .ft select{height:44px}.app .ic{width:44px;height:44px}.app .top .r button{height:44px;min-height:44px}.app .top .r .thb{width:44px}.app .lk label input{padding-left:0}}
+@media(min-width:1051px){.app .cards{grid-auto-columns:calc((100% - 36px)/3)}}
+@media(max-width:1050px){.app.v3 .hdg{display:none}.app.v3 .side{flex-direction:row}}
+@media(max-width:1050px){.app.v3 button.plan{width:auto;flex:none}.app.v3 .plan small{display:none}}
 </style></head><body><div id="root"></div><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
 <script>
 try{document.documentElement.dataset.th=localStorage.getItem('demo-th')==='dark'?'dark':'light'}catch{document.documentElement.dataset.th='light'}
@@ -325,4 +537,45 @@ const planView=()=>{const l=A.filter(p=>p.g===g);return`<div class="ph"><h2>${NM
 const ACT={'তৈরি':'তৈরি হয়েছে','বদল':'বদলেছে','মুছে ফেলা':'মুছে ফেলা হয়েছে'};
 
 tk()?boot():gate('');$('#dlg').addEventListener('close',()=>{if(!$('#dlg').open&&$('#dlg').className)$('#dlg').innerHTML=''});$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg')&&$('#dlg').className)$('#dlg').close()});
+</script><script>
+// ===== Glass + Animated + ক্যালেন্ডার পেজ (২৭ ডিসেম্বর ২০২৬) =====
+(()=>{
+let VW=lsG('cc-view')==='cal'?'cal':'dash',LSEL=null,LG=null;
+const SC=['#8e8e93','#ff9f0a','#0a84ff','#30b350'],GC={ETP:'#2E73B8',AA:'#0A8443',Protiva:'#DB1A21'};
+const WD=['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি'];
+const CC=['#ff375f','#30b350','#af52de','#ff9f0a','#0a84ff','#5e5ce6','#64d2ff','#ffd60a','#ac8e68','#ff6482','#8e8e93'];
+const isT=d=>T>0&&d===T,wk=d=>d-((new Date(2027,0,d).getDay()+1)%7);
+const dots=d=>'<span class="dt">'+day(d).map(p=>'<i class="s'+p.s+'"></i>').join('')+'</span>';
+const bl=document.createElement('div');bl.className='gblobs';bl.innerHTML='<i></i><i></i><i></i>';document.body.prepend(bl);
+function cal(){
+ const ws=wk(sel),ds=[...Array(7)].map((_,j)=>ws+j),inm=d=>d>=1&&d<=31;
+ const rows=Math.max(3,...ds.filter(inm).map(d=>day(d).length));
+ const dn=d=>{const t=new Date(2027,0,d);return bn(t.getDate())+' '+(t.getFullYear()<2027?'ডিসেম্বর':t.getMonth()?'ফেব্রুয়ারি':'জানুয়ারি')};
+ let h='<div></div>'+ds.map(d=>{const t=new Date(2027,0,d);return`<div class="cv-hd${isT(d)?' td':''}">${WD[t.getDay()]}<b>${bn(t.getDate())}</b></div>`}).join('');
+ for(let k=0;k<rows;k++){h+=`<div class="cv-rl">পোস্ট ${bn(k+1)}</div>`+ds.map(d=>{if(!inm(d))return'<div class="cv-c off"></div>';const p=day(d)[k];
+  if(!p)return`<div class="cv-c${isT(d)?' td':''}"></div>`;
+  return`<div class="cv-c${isT(d)?' td':''}"><button class="cv-ev" style="--k:${SC[p.s]}" data-d="${d}" data-cgo="1" title="${es(p.t)}"><b>${es(p.t||'(টাইটেল নেই)')}</b><em>${es(p.c)} · ${p.no}</em><strong>${ST[p.s]}</strong></button></div>`}).join('')}
+ let m=['শ','র','সো','ম','বু','বৃ','শু'].map(x=>`<span class="wd">${x}</span>`).join('')+'<span></span>'.repeat((new Date(2027,0,1).getDay()+1)%7);
+ for(let d=1;d<=31;d++)m+=`<button data-d="${d}" class="${ds.includes(d)?'inw ':''}${isT(d)?'td':''}" aria-label="${d} জানুয়ারি"><span>${bn(d)}</span>${dots(d)}</button>`;
+ const l=A.filter(p=>p.g===g),cc={};l.forEach(p=>cc[p.c]=(cc[p.c]||0)+1);
+ const cats=Object.entries(cc).sort((a,b)=>b[1]-a[1]).map(([c,n],i)=>`<div class="cv-row"><i style="background:${CC[i%CC.length]}"></i>${es(c)}<span>${bn(n)}টা</span></div>`).join('')||'<div class="cv-row">এখনো পোস্ট নেই</div>';
+ const sc=[0,0,0,0];l.forEach(p=>sc[p.s]++);const tot=l.length||1;
+ const sts=sc.map((n,j)=>`<div class="cv-row"><i style="background:${SC[j]};border-radius:50%;width:8px;height:8px"></i>${ST[j]}<span><b>${bn(n)}</b></span></div>`).join('')+`<div class="cv-bar">${sc.map((n,j)=>`<i style="width:${n/tot*100}%;background:${SC[j]}"></i>`).join('')}</div>`;
+ const pv=Math.max(1,ws-1),nx=Math.min(31,ws+7);
+ return`<section class="cv" aria-label="ক্যালেন্ডার"><div class="cv-l"><div class="cv-box"><b class="cv-t">জানুয়ারি ২০২৭</b><div class="cv-mg">${m}</div></div><div class="cv-box"><b class="cv-t">মাসের অবস্থা · ${NM[g]}</b>${sts}</div><div class="cv-box"><b class="cv-t">ক্যাটাগরি</b>${cats}</div></div>
+ <div class="cv-box"><div class="cv-wh"><button data-d="${pv}" title="আগের সপ্তাহ" aria-label="আগের সপ্তাহ"${ws<=1?' disabled':''}>‹</button><button data-d="${nx}" title="পরের সপ্তাহ" aria-label="পরের সপ্তাহ"${ws+7>31?' disabled':''}>›</button><b>${dn(ds[0])} – ${dn(ds[6])}</b></div><div class="cv-sc"><div class="cv-wg">${h}</div></div></div></section>`}
+function deco(){
+ const mn=$('.main');if(!mn)return;bl.style.setProperty('--gc',GC[g]);
+ const h1=$('.top h1');if(h1&&!$('.vnav'))h1.insertAdjacentHTML('afterend',`<div class="vnav" role="group" aria-label="দেখার ধরন"><button data-vw="dash" aria-pressed="${VW==='dash'}">আজকের কাজ</button><button data-vw="cal" aria-pressed="${VW==='cal'}">ক্যালেন্ডার</button></div>`);
+ document.querySelectorAll('.days button[data-d]').forEach(b=>{if(T&&+b.dataset.d<T)b.classList.add('past')});
+ const dy=$('.days');if(dy&&!$('.dleg'))dy.insertAdjacentHTML('afterend','<div class="dleg">'+ST.map((s,j)=>`<span><i style="background:${SC[j]}"></i>${s}</span>`).join('')+'<em>প্রতিটা বিন্দু = একটা পোস্ট</em></div>');
+ const cs=$('.cards');if(cs&&(sel!==LSEL||g!==LG)){cs.classList.add('anim');setTimeout(()=>cs.classList.remove('anim'),700)}LSEL=sel;LG=g;
+ document.querySelectorAll('.sx').forEach(x=>{const b=x.querySelector('b');if(!b||x.querySelector('.gbar'))return;const n=String(b.textContent).replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)).split('/').map(s=>+s.trim());const f=n.length>1&&n[1]?Math.min(1,n[0]/n[1]):0;x.insertAdjacentHTML('beforeend','<div class="gbar"><i></i></div>');const i=x.querySelector('.gbar i');requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.width=(f*100)+'%'))});
+ mn.classList.toggle('calv',VW==='cal');if(VW==='cal')mn.insertAdjacentHTML('beforeend',cal());
+}
+const base=draw;draw=function(){base();deco()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.vw){VW=b.dataset.vw;lsS('cc-view',VW);draw();return}
+ if(b.dataset.cgo){VW='dash';lsS('cc-view',VW);draw()}});
+})();
 </script></body></html>
